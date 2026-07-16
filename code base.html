@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAKE IT EASY · Examen Universitaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f6f9fc 0%, #edf2f7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .app-wrapper {
+      max-width: 950px;
+      width: 100%;
+      max-height: 98vh;
+      overflow-y: auto;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-radius: 48px;
+      padding: 2rem 2rem 2.5rem;
+      box-shadow: 0 20px 40px -12px rgba(0,20,30,0.25), 0 8px 24px -6px rgba(0,0,0,0.05);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .app-wrapper::-webkit-scrollbar { width: 6px; }
+    .app-wrapper::-webkit-scrollbar-track { background: transparent; }
+    .app-wrapper::-webkit-scrollbar-thumb { background: #b0cbd9; border-radius: 10px; }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #0b2b3d;
+      margin-bottom: 0.25rem;
+    }
+    h1 i { color: #2a7f6e; font-size: 2.2rem; }
+    .subhead {
+      font-size: 0.95rem;
+      color: #3a5a6b;
+      font-weight: 400;
+      margin-bottom: 1.5rem;
+      border-right: 3px solid #2a7f6e;
+      padding-right: 1rem;
+      background: rgba(42, 127, 110, 0.04);
+      border-radius: 0 12px 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .panel {
+      background: white;
+      border-radius: 28px;
+      padding: 1.75rem 1.75rem 2rem;
+      box-shadow: 0 6px 18px rgba(0, 20, 30, 0.06);
+      border: 1px solid #ffffffaa;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1b3b4b;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    label i { color: #2a7f6e; font-size: 1.1rem; }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    textarea {
+      width: 100%;
+      border: 1px solid #d9e2e9;
+      border-radius: 20px;
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      background: #fafcfd;
+      resize: vertical;
+      min-height: 200px;
+      max-height: 400px;
+      transition: 0.2s;
+      line-height: 1.8;
+      color: #132b38;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #2a7f6e;
+      box-shadow: 0 0 0 4px rgba(42, 127, 110, 0.15);
+      background: white;
+    }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.5rem;
+    }
+    .btn-primary {
+      background: #1e4f5e;
+      border: none;
+      padding: 0.7rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 8px -2px rgba(23, 63, 73, 0.2);
+      border: 1px solid #1e4f5e;
+    }
+    .btn-primary:hover { background: #143b47; transform: scale(0.97); }
+    .btn-success { background: #1e7a5e; border-color: #1a6a51; }
+    .btn-success:hover { background: #146349; }
+    .btn-outline {
+      background: transparent;
+      color: #1e4f5e;
+      border: 1px solid #1e4f5e;
+    }
+    .btn-outline:hover { background: #e3edf5; transform: scale(0.97); }
+    .btn-secondary {
+      background: #6c8a9a;
+      border-color: #5a7685;
+    }
+    .btn-secondary:hover { background: #547086; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .question-page { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .qcm-question {
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: #0f3445;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      line-height: 1.7;
+    }
+    .qcm-question .badge {
+      background: #d3e3ed;
+      color: #1b4a5e;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.9rem;
+      border-radius: 30px;
+      white-space: nowrap;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.7rem 1rem;
+      border-radius: 18px;
+      background: #f7fafd;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+      font-size: 1rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .option-item:hover:not(.disabled) { background: #eef4f9; border-color: #cbdae5; }
+    .option-item.correct {
+      background: #d4f0e6;
+      border-color: #1b8b6d;
+      box-shadow: 0 0 0 1px #1b8b6d40;
+    }
+    .option-item.correct .marker { background: #1b8b6d; color: white; }
+    .option-item.wrong {
+      background: #fce7e7;
+      border-color: #c73b3b;
+      box-shadow: 0 0 0 1px #c73b3b40;
+    }
+    .option-item.wrong .marker { background: #c73b3b; color: white; }
+    .option-item.disabled { cursor: default; }
+    .option-item.disabled:hover { background: #f7fafd; border-color: transparent; }
+
+    .marker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 30px;
+      background: #d3dfe8;
+      color: #1d3e4f;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .option-text { flex: 1; }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.8rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .progress-info {
+      font-weight: 500;
+      color: #3a5a6b;
+      background: #ecf3f8;
+      padding: 0.3rem 1.2rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: #577b8b;
+      background: #f0f6fb;
+      border-radius: 32px;
+      border: 1px dashed #b2cddd;
+    }
+    .empty-state i { font-size: 2.4rem; color: #6d95a8; margin-bottom: 0.5rem; }
+    .footer-meta {
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+      color: #678c9e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #dce8f0;
+      padding-top: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .score-area {
+      background: #1e4f5e10;
+      padding: 0.3rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      color: #1e4f5e;
+    }
+    .score-area i { margin-left: 6px; }
+    .format-hint {
+      background: #f0f6fb;
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      font-size: 0.9rem;
+      color: #3a5a6b;
+      border-left: 4px solid #2a7f6e;
+      margin-bottom: 0.5rem;
+    }
+    .format-hint code {
+      background: #e3edf5;
+      padding: 0.2rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .format-hint .star-highlight {
+      color: #e67e22;
+      font-weight: 700;
+    }
+
+    /* Masquer la section de saisie pendant l'examen */
+    .input-section {
+      transition: all 0.4s ease;
+      overflow: hidden;
+    }
+    .input-section.hidden {
+      max-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0.8rem; align-items: flex-start; padding-top: 1rem; }
+      .app-wrapper { padding: 1rem; max-height: 100vh; border-radius: 28px; }
+      .panel { padding: 1.25rem; }
+      .row-actions { flex-direction: column; align-items: stretch; }
+      .btn-primary { justify-content: center; }
+      .nav-buttons { flex-direction: column; align-items: stretch; }
+      .nav-buttons .btn-primary { justify-content: center; }
+      .qcm-question { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <h1><i class="fas fa-brain"></i> TAKE IT EASY</h1>
+  <div class="subhead">
+    <span><i class="fas fa-list-check" style="margin-left: 6px;"></i> Examen · Saisie des questions</span>
+    <span><i class="fas fa-arrow-right"></i> Mettez <span class="star-highlight">*</span> devant la bonne réponse</span>
+  </div>
+
+  <div class="panel">
+    <!-- SECTION SAISIE -->
+    <div id="inputSection" class="input-section">
+      <div class="input-group">
+        <label for="sourceText"><i class="fas fa-pen-to-square"></i> Questions et choix de réponse</label>
+        <div class="format-hint">
+          <i class="fas fa-info-circle"></i> 
+          <strong>Format :</strong> Chaque ligne = une question<br>
+          <code>Question | *Option correcte | Option | Option | Option</code><br>
+          Exemple : <code>Quelle est la capitale de la France ? | *Paris | Londres | Berlin | Madrid</code><br>
+          <span style="color: #e67e22;">⭐ La <strong>*</strong> indique la bonne réponse (elle ne s'affiche pas dans l'examen)</span>
+        </div>
+        <textarea id="sourceText" placeholder="Saisissez vos questions au format :
+        
+Quelle est la capitale de la France ? | *Paris | Londres | Berlin | Madrid
+Quel est le plus grand océan ? | Atlantique | *Pacifique | Indien | Arctique"></textarea>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn-primary" id="generateBtn"><i class="fas fa-wand-magic-sparkles"></i> Charger l'examen</button>
+        <button class="btn-primary" style="background: #3b6e7e; border-color: #2d5b69;" id="resetBtn"><i class="fas fa-rotate-left"></i> Réinitialiser</button>
+      </div>
+    </div>
+
+    <!-- CONTENEUR DES QUESTIONS -->
+    <div id="questionContainer" class="question-page" style="margin-top: 1.8rem;">
+      <div class="empty-state">
+        <i class="fas fa-file-pen"></i>
+        <p style="font-weight: 500;">Entrez vos questions dans le format indiqué</p>
+        <p style="font-size: 0.9rem; margin-top: 4px;">Mettez <strong style="color:#e67e22;">*</strong> devant la bonne réponse</p>
+      </div>
+    </div>
+
+    <div class="footer-meta">
+      <div>
+        <span><i class="fas fa-check-circle" style="color: #1b8b6d;"></i> Correct</span>
+        <span style="margin-right: 1rem;"><i class="fas fa-times-circle" style="color: #c73b3b;"></i> Incorrect</span>
+        <span style="margin-right: 1rem;"><button id="backToInputBtn" class="btn-primary btn-secondary" style="padding:0.3rem 1rem; font-size:0.8rem; display:none;"><i class="fas fa-arrow-left"></i> Retour à la saisie</button></span>
+      </div>
+      <div id="scoreDisplay" class="score-area"><i class="fas fa-star"></i> Note: —</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    const sourceText = document.getElementById('sourceText');
+    const generateBtn = document.getElementById('generateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const backToInputBtn = document.getElementById('backToInputBtn');
+    const inputSection = document.getElementById('inputSection');
+    const questionContainer = document.getElementById('questionContainer');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+
+    let questions = [];
+    let currentIndex = 0;
+
+    // ============================================================
+    // 1. ANALYSE : détection de * pour la bonne réponse
+    // ============================================================
+    function parseQuestions(text) {
+      const lines = text.split('\n').filter(line => line.trim().length > 0);
+      const parsed = [];
+
+      for (const line of lines) {
+        let parts = line.split(/\s*\|\s*/).map(p => p.trim());
+        
+        if (parts.length < 2) continue;
+
+        const question = parts[0];
+        if (question.length === 0) continue;
+
+        const options = [];
+        let correctIndex = -1;
+
+        for (let i = 1; i < parts.length; i++) {
+          let opt = parts[i];
+          let isCorrect = false;
+          
+          if (opt.startsWith('*')) {
+            isCorrect = true;
+            opt = opt.substring(1).trim();
+          }
+          
+          options.push(opt);
+          if (isCorrect) {
+            correctIndex = options.length - 1;
+          }
+        }
+
+        if (options.length >= 2 && correctIndex !== -1) {
+          parsed.push({
+            question: question,
+            options: options,
+            correctIndex: correctIndex,
+            answered: false,
+            userAnswer: null,
+            isCorrect: false
+          });
+        }
+      }
+
+      return parsed;
+    }
+
+    // ============================================================
+    // 2. AFFICHAGE
+    // ============================================================
+    function renderQuestion(index) {
+      if (!questions.length || index < 0 || index >= questions.length) {
+        questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-file-pen"></i><p>Aucune question disponible</p></div>`;
+        return;
+      }
+
+      const q = questions[index];
+      const total = questions.length;
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      let optionsHtml = '';
+      q.options.forEach((opt, optIdx) => {
+        let classes = 'option-item';
+        let marker = letters[optIdx] || (optIdx + 1);
+
+        if (q.answered) {
+          classes += ' disabled';
+          if (optIdx === q.correctIndex) {
+            classes += ' correct';
+          } else if (optIdx === q.userAnswer && optIdx !== q.correctIndex) {
+            classes += ' wrong';
+          }
+        }
+
+        optionsHtml += `
+          <div class="${classes}" data-index="${optIdx}" onclick="window.handleOptionClick(${index}, ${optIdx})">
+            <span class="marker">${marker}</span>
+            <span class="option-text">${opt}</span>
+          </div>
+        `;
+      });
+
+      let navButtons = '';
+      const isLast = (index === total - 1);
+      const isFirst = (index === 0);
+
+      if (!isFirst) {
+        navButtons += `<button class="btn-primary btn-outline" onclick="window.goToQuestion(${index - 1})"><i class="fas fa-arrow-right"></i> Précédent</button>`;
+      } else {
+        navButtons += `<div></div>`;
+      }
+
+      if (isLast) {
+        if (q.answered) {
+          navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Voir le résultat</button>`;
+        } else {
+          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Répondez d'abord</button>`;
+        }
+      } else {
+        if (q.answered) {
+          navButtons += `<button class="btn-primary" onclick="window.goToQuestion(${index + 1})"><i class="fas fa-arrow-left"></i> Suivant</button>`;
+        } else {
+          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Répondez d'abord</button>`;
+        }
+      }
+
+      const html = `
+        <div style="background: white; border-radius: 24px; padding: 1.5rem 1.8rem; border: 1px solid #e5edf3;">
+          <div class="qcm-question">
+            <span class="badge">Question ${index+1} sur ${total}</span>
+            ${q.question}
+          </div>
+          <div class="options">${optionsHtml}</div>
+          <div class="nav-buttons">
+            ${navButtons}
+            <span class="progress-info"><i class="fas fa-arrows-left-right"></i> ${index+1}/${total}</span>
+          </div>
+        </div>
+      `;
+
+      questionContainer.innerHTML = html;
+      updateScore();
+    }
+
+    // ============================================================
+    // 3. INTERACTIONS
+    // ============================================================
+    window.handleOptionClick = function(qIdx, optIdx) {
+      if (qIdx < 0 || qIdx >= questions.length) return;
+      const q = questions[qIdx];
+      if (q.answered) return;
+
+      q.userAnswer = optIdx;
+      q.answered = true;
+      q.isCorrect = (optIdx === q.correctIndex);
+
+      renderQuestion(qIdx);
+    };
+
+    window.goToQuestion = function(index) {
+      if (index < 0 || index >= questions.length) return;
+      currentIndex = index;
+      renderQuestion(index);
+    };
+
+    window.finishExam = function() {
+      const allAnswered = questions.every(q => q.answered === true);
+      if (!allAnswered) {
+        alert('Veuillez répondre à toutes les questions avant de voir le résultat.');
+        return;
+      }
+      const correctCount = questions.filter(q => q.isCorrect === true).length;
+      const total = questions.length;
+      const percent = Math.round((correctCount / total) * 100);
+      
+      let grade = '';
+      if (percent >= 90) grade = '⭐ Excellent !';
+      else if (percent >= 70) grade = '👍 Très bien !';
+      else if (percent >= 50) grade = '📖 Peut mieux faire';
+      else grade = '💪 Réessayez';
+
+      alert(`🎯 Examen terminé !\n\nNote: ${correctCount}/${total} (${percent}%)\n${grade}`);
+      scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
+    };
+
+    function updateScore() {
+      const answered = questions.filter(q => q.answered === true);
+      const correct = answered.filter(q => q.isCorrect === true).length;
+      const total = questions.length;
+      if (answered.length === 0) {
+        scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+        return;
+      }
+      scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> ${correct}/${answered.length} correctes (sur ${total})`;
+    }
+
+    // ============================================================
+    // 4. CHARGEMENT - Masquer la saisie et afficher l'examen
+    // ============================================================
+    function handleGenerate() {
+      const text = sourceText.value.trim();
+      if (!text) {
+        questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#b87a3a;"></i><p>Veuillez saisir des questions au format indiqué.</p></div>`;
+        scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+        return;
+      }
+
+      questions = parseQuestions(text);
+      if (questions.length === 0) {
+        questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle" style="color:#b87a3a;"></i><p>Aucune question valide n'a été trouvée.<br>Vérifiez le format : <code>Question | *Option correcte | Option | Option | Option</code></p></div>`;
+        scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+        return;
+      }
+
+      // Masquer la section de saisie
+      inputSection.classList.add('hidden');
+      backToInputBtn.style.display = 'inline-flex';
+
+      currentIndex = 0;
+      renderQuestion(0);
+    }
+
+    // ============================================================
+    // 5. RETOUR À LA SAISIE
+    // ============================================================
+    function handleBackToInput() {
+      inputSection.classList.remove('hidden');
+      backToInputBtn.style.display = 'none';
+      questionContainer.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-file-pen"></i>
+          <p style="font-weight: 500;">Entrez vos questions dans le format indiqué</p>
+          <p style="font-size: 0.9rem; margin-top: 4px;">Mettez <strong style="color:#e67e22;">*</strong> devant la bonne réponse</p>
+        </div>`;
+      scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+      questions = [];
+      currentIndex = 0;
+    }
+
+    function handleReset() {
+      sourceText.value = '';
+      questions = [];
+      currentIndex = 0;
+      inputSection.classList.remove('hidden');
+      backToInputBtn.style.display = 'none';
+      questionContainer.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-file-pen"></i>
+          <p style="font-weight: 500;">Entrez vos questions dans le format indiqué</p>
+          <p style="font-size: 0.9rem; margin-top: 4px;">Mettez <strong style="color:#e67e22;">*</strong> devant la bonne réponse</p>
+        </div>`;
+      scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+    }
+
+    // ============================================================
+    // 6. ÉVÉNEMENTS
+    // ============================================================
+    generateBtn.addEventListener('click', handleGenerate);
+    resetBtn.addEventListener('click', handleReset);
+    backToInputBtn.addEventListener('click', handleBackToInput);
+
+    // Texte par défaut avec vos questions
+    window.addEventListener('load', function() {
+      sourceText.value = `Quelle est la caractéristique essentielle d'une onde électromagnétique ? | Elle est constituée uniquement d'un champ magnétique | *Elle comporte un champ électrique et un champ magnétique oscillant à la même fréquence | Elle est constituée uniquement d'un champ électrique | Elle ne se propage que dans le vide
+Comment sont orientés le champ électrique et le champ magnétique d'une onde électromagnétique ? | Ils sont parallèles | Ils sont opposés | *Ils sont perpendiculaires l'un à l'autre | Ils sont confondus
+De quel facteur dépend la vitesse de propagation d'une onde électromagnétique ? | De sa fréquence | De sa longueur d'onde | *Du milieu dans lequel elle se propage | De son intensité
+Quelle est la vitesse de propagation d'une onde électromagnétique dans le vide ? | 3 × 10⁶ m.s⁻¹ | 3 × 10⁷ m.s⁻¹ | *3 × 10⁸ m.s⁻¹ | 3 × 10⁹ m.s⁻¹
+Que représente la longueur d'onde (λ) ? | Le nombre de cycles par seconde | *La longueur d'un cycle de l'onde | Le temps nécessaire pour effectuer un cycle | La vitesse de propagation de l'onde
+Comment est mesurée la longueur d'onde ? | En Hertz | En seconde | *En mètre ou en l'un de ses sous-multiples | En joule
+À quoi correspond la période (T) d'une onde ? | Au nombre d'ondes émises par seconde | À la distance parcourue en une seconde | *Au temps nécessaire pour effectuer un cycle | À la vitesse de propagation
+Quelle est l'unité de la période ? | Le Hertz | Le mètre | *La seconde | Le watt
+Que traduit la fréquence (ν) d'une onde ? | La distance entre deux crêtes | *Le nombre de cycles par unité de temps | La vitesse de propagation | L'énergie transportée
+Dans quelle unité exprime-t-on la fréquence ? | Mètre | Joule | *Hertz (Hz) | Newton
+Quelle relation existe entre la fréquence et la période ? | Elles sont égales | *Elles sont inversement proportionnelles | Elles sont directement proportionnelles | Elles sont indépendantes
+Quelle relation existe entre la longueur d'onde et la fréquence ? | Elles augmentent toujours ensemble | *Elles sont inversement proportionnelles | Elles sont toujours égales | Elles sont sans relation
+Parmi les expressions suivantes, laquelle relie correctement la longueur d'onde à la fréquence ? | λ = ν / c | *λ = c / ν | λ = ν × c | λ = c² / ν
+De quoi est constitué le rayonnement X selon le texte ? | D'électrons | *De photons | De neutrons | De protons
+Quelle est la plage de longueurs d'onde des rayons X ? | De 10⁻⁶ m à 10⁻⁴ m | *De 10⁻¹² m à 10⁻⁸ m | De 10⁻⁹ m à 10⁻⁵ m | De 10⁻³ m à 10⁻¹ m
+Qui a découvert les rayons X ? | Albert Einstein | Marie Curie | *Wilhelm Röntgen | Isaac Newton
+En quelle année les rayons X ont-ils été découverts ? | 1885 | *1895 | 1905 | 1915
+Dans quel domaine les rayons X sont-ils utilisés selon le texte ? | L'astronomie | *L'imagerie médicale | La météorologie | La télécommunication`;
+      // Ne pas charger automatiquement, laisser l'utilisateur cliquer sur "Charger l'examen"
+    });
+
+  })();
+</script>
+</body>
+</html>
