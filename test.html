@@ -68,7 +68,29 @@
       border: 1px solid #ffffffaa;
     }
 
-    /* ===== CHOIX DU RÔLE ===== */
+    /* ===== DEV SIGNATURE ===== */
+    .dev-signature {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #678c9e;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #ecf3f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dev-signature .dev-icon {
+      background: #1e4f5e;
+      color: white;
+      border-radius: 30px;
+      padding: 0.1rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
     .role-selector {
       display: flex;
       gap: 1.5rem;
@@ -98,7 +120,6 @@
     }
     .role-card.etud .badge { background: #2a7f6e; }
 
-    /* ===== LOGIN ===== */
     .login-box {
       max-width: 400px;
       margin: 1rem auto;
@@ -117,8 +138,8 @@
     }
     .login-box input:focus { outline: 2px solid #2a7f6e; border-color: transparent; }
     .login-box .error { color: #c73b3b; font-size: 0.9rem; margin-top: 0.5rem; }
+    .login-box .success { color: #1b8b6d; font-size: 0.9rem; margin-top: 0.5rem; }
 
-    /* ===== ONGLETS ===== */
     .tab-nav {
       display: flex;
       gap: 0.5rem;
@@ -148,7 +169,6 @@
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ===== CARTES ===== */
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -213,68 +233,6 @@
     }
     .add-card:hover { background: #dce8f0; border-color: #2a7f6e; color: #2a7f6e; }
 
-    /* ===== FORMULAIRES ===== */
-    .form-inline {
-      display: flex;
-      gap: 0.8rem;
-      flex-wrap: wrap;
-      align-items: center;
-      margin: 1rem 0;
-    }
-    .form-inline input {
-      padding: 0.6rem 1rem;
-      border-radius: 30px;
-      border: 1px solid #d9e2e9;
-      font-size: 1rem;
-      font-family: 'Inter', sans-serif;
-      flex: 1;
-      min-width: 150px;
-    }
-    .form-inline input:focus { outline: 2px solid #2a7f6e; border-color: transparent; }
-
-    label {
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: #1b3b4b;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.6rem;
-    }
-    label i { color: #2a7f6e; font-size: 1.1rem; }
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    textarea {
-      width: 100%;
-      border: 1px solid #d9e2e9;
-      border-radius: 20px;
-      padding: 1rem 1.25rem;
-      font-size: 1rem;
-      font-family: 'Inter', sans-serif;
-      background: #fafcfd;
-      resize: vertical;
-      min-height: 150px;
-      max-height: 350px;
-      transition: 0.2s;
-      line-height: 1.8;
-      color: #132b38;
-    }
-    textarea:focus {
-      outline: none;
-      border-color: #2a7f6e;
-      box-shadow: 0 0 0 4px rgba(42, 127, 110, 0.15);
-      background: white;
-    }
-    .row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1rem 1.5rem;
-    }
     .btn-primary {
       background: #1e4f5e;
       border: none;
@@ -300,9 +258,10 @@
     .btn-secondary:hover { background: #547086; }
     .btn-danger { background: #c73b3b; border-color: #a02020; }
     .btn-danger:hover { background: #a02020; }
+    .btn-warning { background: #e67e22; border-color: #d35400; }
+    .btn-warning:hover { background: #d35400; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
-    /* ===== QUESTIONS ===== */
     .qcm-question {
       font-weight: 600;
       font-size: 1.15rem;
@@ -343,6 +302,7 @@
       position: relative;
     }
     .option-item:hover:not(.disabled) { background: #eef4f9; border-color: #cbdae5; }
+    .option-item.selected { border-color: #1e4f5e; background: #e3edf5; }
     .option-item.correct { background: #d4f0e6; border-color: #1b8b6d; }
     .option-item.correct .marker { background: #1b8b6d; color: white; }
     .option-item.wrong { background: #fce7e7; border-color: #c73b3b; }
@@ -437,7 +397,6 @@
 
     .hidden { display: none !important; }
 
-    /* ===== CLASSEMENT ===== */
     .ranking-table {
       width: 100%;
       border-collapse: collapse;
@@ -455,14 +414,88 @@
     }
     .ranking-table tr:hover td { background: #f7fafd; }
     .ranking-table .first { background: #fff8e1; }
-    .ranking-table .first td:first-child { 
-      font-size: 1.3rem;
-    }
+    .ranking-table .first td:first-child { font-size: 1.3rem; }
     .ranking-table .rank-num { font-weight: 700; color: #1e4f5e; width: 40px; text-align: center; }
     .ranking-table .rank-star { color: #f5b342; }
     .ranking-table .rank-score { font-weight: 700; color: #2a7f6e; }
     .refresh-btn { background: transparent; border: none; color: #2a7f6e; cursor: pointer; font-size: 1.2rem; }
     .refresh-btn:hover { transform: rotate(180deg); transition: 0.5s; }
+
+    .result-page {
+      background: white;
+      border-radius: 28px;
+      padding: 2.5rem;
+      text-align: center;
+      border: 2px solid #e5edf3;
+    }
+    .result-page .big-score {
+      font-size: 4rem;
+      font-weight: 700;
+      color: #1e4f5e;
+    }
+    .result-page .big-score .percent { color: #2a7f6e; }
+    .result-page .stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+    .result-page .stat-item {
+      background: #f7fafd;
+      padding: 1rem 2rem;
+      border-radius: 20px;
+      min-width: 120px;
+    }
+    .result-page .stat-item .num { font-size: 1.8rem; font-weight: 700; }
+    .result-page .stat-item .label { font-size: 0.8rem; color: #577b8b; }
+    .result-page .stat-item.correct .num { color: #1b8b6d; }
+    .result-page .stat-item.wrong .num { color: #c73b3b; }
+    .result-page .grade { font-size: 1.5rem; margin-top: 1rem; }
+
+    .confirm-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #f7fafd;
+      border-radius: 20px;
+      border: 1px solid #d9e2e9;
+    }
+
+    .sync-badge {
+      background: #2a7f6e;
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* ===== ADD CATEGORY FORM ===== */
+    .add-category-form {
+      background: #f7fafd;
+      border-radius: 20px;
+      padding: 1.2rem;
+      margin: 0.8rem 0;
+      border: 2px dashed #b2cddd;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .add-category-form input {
+      flex: 1;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      border: 1px solid #d9e2e9;
+      font-size: 1rem;
+      min-width: 150px;
+    }
+    .add-category-form input:focus { outline: 2px solid #2a7f6e; border-color: transparent; }
 
     @media (max-width: 640px) {
       body { padding: 0.8rem; align-items: flex-start; padding-top: 1rem; }
@@ -477,6 +510,9 @@
       .tab-btn { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
       .role-selector { flex-direction: column; align-items: center; }
       .role-card { padding: 1.5rem; min-width: unset; width: 100%; }
+      .result-page .stats { flex-direction: column; align-items: center; }
+      .add-category-form { flex-direction: column; }
+      .add-category-form input { width: 100%; }
     }
   </style>
 </head>
@@ -485,7 +521,7 @@
   <h1><i class="fas fa-brain"></i> TAKE IT EASY</h1>
   <div class="subhead">
     <span><i class="fas fa-graduation-cap"></i> Plateforme d'examens</span>
-    <span><i class="fas fa-save"></i> Sauvegarde automatique</span>
+    <span><i class="fas fa-sync-alt"></i> <span class="sync-badge"><i class="fas fa-database"></i> Synchronisé</span></span>
   </div>
 
   <div class="panel">
@@ -504,6 +540,11 @@
           <div class="desc">Passer les examens et voir le classement</div>
           <div class="badge"><i class="fas fa-user"></i> Accès libre</div>
         </div>
+      </div>
+      <div style="text-align:center;margin-top:0.5rem;">
+        <button class="btn-primary btn-secondary" onclick="window.location.reload()" style="font-size:0.8rem;padding:0.3rem 1rem;">
+          <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </button>
       </div>
     </div>
 
@@ -528,6 +569,7 @@
         <p style="color:#577b8b;font-size:0.9rem;">Choisissez un pseudo pour commencer l'examen</p>
         <input type="text" id="etudiantPseudo" placeholder="Votre pseudo" onkeypress="if(event.key==='Enter') loginEtudiant()">
         <div id="etudiantError" class="error"></div>
+        <div id="etudiantSuccess" class="success"></div>
         <button class="btn-primary" onclick="loginEtudiant()" style="width:100%;justify-content:center;margin-top:0.5rem;"><i class="fas fa-play"></i> Commencer</button>
         <button class="btn-primary btn-outline" onclick="backToRole()" style="width:100%;justify-content:center;margin-top:0.5rem;"><i class="fas fa-arrow-left"></i> Retour</button>
       </div>
@@ -535,51 +577,54 @@
 
     <!-- ==================== CONTENU PRINCIPAL ==================== -->
     <div id="mainContent" class="hidden">
-      <!-- Navigation des onglets -->
       <div class="tab-nav" id="mainTabNav">
         <button class="tab-btn active" data-tab="tabAccueil"><i class="fas fa-home"></i> Accueil</button>
         <button class="tab-btn hidden" data-tab="tabAjouter" id="tabAjouterBtn"><i class="fas fa-plus-circle"></i> Ajouter un examen</button>
         <button class="tab-btn hidden" data-tab="tabClassement" id="tabClassementBtn"><i class="fas fa-trophy"></i> Classement</button>
+        <button class="tab-btn" data-tab="tabActualiser" id="tabActualiserBtn" style="background:#2a7f6e;color:white;" onclick="refreshAllData()"><i class="fas fa-sync-alt"></i> Actualiser</button>
+        <button class="tab-btn btn-secondary" onclick="backToRole()" style="background:#6c8a9a;color:white;"><i class="fas fa-arrow-left"></i> Retour</button>
       </div>
 
-      <!-- Onglet Accueil -->
       <div id="tabAccueil" class="tab-content active">
         <div id="accueilContent"></div>
       </div>
 
-      <!-- Onglet Ajouter (Programmeur uniquement) -->
       <div id="tabAjouter" class="tab-content">
         <div class="input-group">
           <label for="newLessonName"><i class="fas fa-book"></i> Nom du cours / matière</label>
-          <input type="text" id="newLessonName" placeholder="Ex: Physique - Ondes, Mathématiques, Histoire..." style="padding:0.8rem 1.2rem; border-radius:20px; border:1px solid #d9e2e9; font-size:1rem;">
+          <input type="text" id="newLessonName" placeholder="Ex: Physique - Ondes" style="padding:0.8rem 1.2rem; border-radius:20px; border:1px solid #d9e2e9; font-size:1rem;">
         </div>
         <div class="input-group">
-          <label for="newCategoryName"><i class="fas fa-folder"></i> Nom de la catégorie (ex: Chapitre 1, Révision, QCM...)</label>
-          <input type="text" id="newCategoryName" placeholder="Ex: Chapitre 1, Révision, Examen final..." style="padding:0.8rem 1.2rem; border-radius:20px; border:1px solid #d9e2e9; font-size:1rem;">
+          <label for="newCategoryName"><i class="fas fa-folder"></i> Nom de la catégorie</label>
+          <input type="text" id="newCategoryName" placeholder="Ex: Chapitre 1" style="padding:0.8rem 1.2rem; border-radius:20px; border:1px solid #d9e2e9; font-size:1rem;">
         </div>
         <div class="format-hint">
           <i class="fas fa-info-circle"></i> 
           <strong>Format :</strong> Chaque ligne = une question<br>
           <code>Question | *Option correcte | Option | Option | Option</code><br>
-          Exemple : <code>Quelle est la capitale de la France ? | *Paris | Londres | Berlin | Madrid</code><br>
           <span style="color: #e67e22;">⭐ La <strong>*</strong> indique la bonne réponse</span>
         </div>
         <textarea id="newQuestionsText" placeholder="Saisissez vos questions au format..."></textarea>
         <div class="row-actions">
           <button class="btn-primary btn-success" id="saveExamBtn"><i class="fas fa-save"></i> Enregistrer l'examen</button>
-          <button class="btn-primary btn-secondary" id="clearFormBtn"><i class="fas fa-eraser"></i> Effacer le formulaire</button>
+          <button class="btn-primary btn-secondary" id="clearFormBtn"><i class="fas fa-eraser"></i> Effacer</button>
+          <button class="btn-primary btn-outline" onclick="document.querySelector('[data-tab=\"tabAccueil\"]').click(); renderAccueil();"><i class="fas fa-arrow-left"></i> Retour</button>
         </div>
       </div>
 
-      <!-- Onglet Classement (Étudiant uniquement) -->
       <div id="tabClassement" class="tab-content">
         <div id="classementContent"></div>
+        <div style="margin-top:1rem;">
+          <button class="btn-primary btn-secondary" onclick="document.querySelector('[data-tab=\"tabAccueil\"]').click(); renderAccueil();"><i class="fas fa-arrow-left"></i> Retour</button>
+        </div>
       </div>
 
-      <!-- Conteneur des questions -->
+      <div id="tabActualiser" class="tab-content hidden">
+        <!-- Juste pour le bouton -->
+      </div>
+
       <div id="questionContainer" style="margin-top:1.5rem;"></div>
 
-      <!-- Pied de page -->
       <div class="footer-meta">
         <div id="footerLeft">
           <span><i class="fas fa-check-circle" style="color: #1b8b6d;"></i> Correct</span>
@@ -590,6 +635,13 @@
       </div>
     </div>
 
+    <!-- ==================== DEV SIGNATURE ==================== -->
+    <div class="dev-signature">
+      <span>Développé par</span>
+      <span class="dev-icon"><i class="fas fa-code"></i> OU-MDJ</span>
+      <span>© 2024 Tous droits réservés</span>
+    </div>
+
   </div>
 </div>
 
@@ -598,14 +650,14 @@
     "use strict";
 
     // ============================================================
-    // 1. CONSTANTES & CONFIGURATION
+    // 1. CONSTANTES
     // ============================================================
     const PROG_PASSWORD = '01072003';
-    const DB_KEY = 'take_it_easy_exams_v2';
-    const RANKING_KEY = 'take_it_easy_ranking';
+    const DB_KEY = 'take_it_easy_exams_v4';
+    const RANKING_KEY = 'take_it_easy_ranking_v4';
 
     // ============================================================
-    // 2. BASE DE DONNÉES
+    // 2. FONCTIONS DE CHARGEMENT SYNCHRONISÉES
     // ============================================================
     function loadDB() {
       try { const data = localStorage.getItem(DB_KEY); return data ? JSON.parse(data) : {}; } catch { return {}; }
@@ -617,20 +669,21 @@
     }
     function saveRanking(ranking) { localStorage.setItem(RANKING_KEY, JSON.stringify(ranking)); }
 
+    // ============================================================
+    // 3. ÉTAT GLOBAL
+    // ============================================================
     let db = loadDB();
     let ranking = loadRanking();
-
-    // ============================================================
-    // 3. ÉTAT
-    // ============================================================
     let currentRole = null;
     let currentPseudo = null;
     let currentLesson = null;
     let currentCategory = null;
     let questions = [];
     let currentIndex = 0;
-    let examStarted = false;
-    let currentExamKey = null; // Pour le classement
+    let selectedOption = null;
+    let examCompleted = false;
+    let currentExamKey = null;
+    let isAddingCategory = false;
 
     // ============================================================
     // 4. RÉFÉRENCES DOM
@@ -641,6 +694,7 @@
     const mainContent = document.getElementById('mainContent');
     const tabAjouterBtn = document.getElementById('tabAjouterBtn');
     const tabClassementBtn = document.getElementById('tabClassementBtn');
+    const tabActualiserBtn = document.getElementById('tabActualiserBtn');
     const accueilContent = document.getElementById('accueilContent');
     const questionContainer = document.getElementById('questionContainer');
     const scoreDisplay = document.getElementById('scoreDisplay');
@@ -654,9 +708,57 @@
     const clearFormBtn = document.getElementById('clearFormBtn');
 
     // ============================================================
-    // 5. SÉLECTION DU RÔLE
+    // 5. FONCTION DE RAFRAÎCHISSEMENT GLOBAL
+    // ============================================================
+    function refreshAllData() {
+      db = loadDB();
+      ranking = loadRanking();
+      
+      const activeTab = document.querySelector('.tab-content.active');
+      if (activeTab) {
+        if (activeTab.id === 'tabAccueil') {
+          renderAccueil();
+        } else if (activeTab.id === 'tabClassement') {
+          renderClassement();
+        }
+      }
+      
+      if (currentLesson && currentCategory && !examCompleted) {
+        const rawQuestions = db[currentLesson]?.[currentCategory] || [];
+        questions = rawQuestions.map(q => ({
+          ...q,
+          answered: false,
+          userAnswer: null,
+          isCorrect: false
+        }));
+        currentIndex = 0;
+        selectedOption = null;
+        renderQuestion(0);
+      }
+      
+      showToast('Données synchronisées avec succès !');
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed; bottom: 20px; right: 20px; background: #1e4f5e; color: white;
+        padding: 1rem 2rem; border-radius: 30px; font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 9999;
+        animation: fadeIn 0.3s ease;
+      `;
+      toast.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 2000);
+    }
+
+    // ============================================================
+    // 6. SÉLECTION DU RÔLE
     // ============================================================
     window.selectRole = function(role) {
+      db = loadDB();
+      ranking = loadRanking();
+      
       currentRole = role;
       if (role === 'programmeur') {
         roleSelection.classList.add('hidden');
@@ -670,6 +772,7 @@
         etudiantLogin.classList.remove('hidden');
         document.getElementById('etudiantPseudo').value = '';
         document.getElementById('etudiantError').textContent = '';
+        document.getElementById('etudiantSuccess').textContent = '';
       }
     };
 
@@ -680,10 +783,17 @@
       mainContent.classList.add('hidden');
       currentRole = null;
       currentPseudo = null;
+      currentLesson = null;
+      currentCategory = null;
+      examCompleted = false;
+      questionContainer.classList.add('hidden');
+      questionContainer.innerHTML = '';
+      exitExamBtn.style.display = 'none';
+      scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
     };
 
     // ============================================================
-    // 6. LOGIN PROGRAMMEUR
+    // 7. LOGIN
     // ============================================================
     window.loginProgrammeur = function() {
       const pwd = document.getElementById('progPassword').value;
@@ -695,24 +805,40 @@
         tabClassementBtn.classList.add('hidden');
         document.querySelector('[data-tab="tabAccueil"]').click();
         renderAccueil();
-        // Cacher le bouton exit exam
         exitExamBtn.style.display = 'none';
       } else {
         document.getElementById('progError').textContent = '❌ Mot de passe incorrect';
       }
     };
 
-    // ============================================================
-    // 7. LOGIN ÉTUDIANT
-    // ============================================================
     window.loginEtudiant = function() {
       const pseudo = document.getElementById('etudiantPseudo').value.trim();
       if (!pseudo) {
         document.getElementById('etudiantError').textContent = '❌ Veuillez entrer un pseudo';
+        document.getElementById('etudiantSuccess').textContent = '';
         return;
       }
-      currentPseudo = pseudo;
+
+      // Vérifier si le pseudo existe déjà dans le classement
+      ranking = loadRanking();
+      let pseudoExists = false;
+      for (const key in ranking) {
+        if (ranking[key].some(r => r.pseudo === pseudo)) {
+          pseudoExists = true;
+          break;
+        }
+      }
+
+      if (pseudoExists) {
+        document.getElementById('etudiantError').textContent = '❌ Ce pseudo est déjà utilisé. Veuillez en choisir un autre.';
+        document.getElementById('etudiantSuccess').textContent = '';
+        return;
+      }
+
       document.getElementById('etudiantError').textContent = '';
+      document.getElementById('etudiantSuccess').textContent = '✅ Pseudo disponible ! Bienvenue ' + pseudo;
+      
+      currentPseudo = pseudo;
       etudiantLogin.classList.add('hidden');
       mainContent.classList.remove('hidden');
       tabAjouterBtn.classList.add('hidden');
@@ -723,10 +849,11 @@
     };
 
     // ============================================================
-    // 8. NAVIGATION DES ONGLETS
+    // 8. NAVIGATION
     // ============================================================
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', function() {
+        if (this.dataset.tab === 'tabActualiser') return;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -738,9 +865,10 @@
     });
 
     // ============================================================
-    // 9. RENDU DE L'ACCUEIL
+    // 9. ACCUEIL
     // ============================================================
     function renderAccueil() {
+      db = loadDB();
       const lessonKeys = Object.keys(db);
       let isProg = (currentRole === 'programmeur');
 
@@ -755,7 +883,10 @@
         return;
       }
 
-      let html = `<div style="margin-bottom:1rem;font-weight:500;color:#1b3b4b;"><i class="fas fa-graduation-cap"></i> Mes cours</div>`;
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
+        <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-graduation-cap"></i> Mes cours</span>
+        <span style="font-size:0.8rem;color:#678c9e;"><i class="fas fa-database"></i> ${Object.keys(db).length} cours · ${Object.values(db).reduce((sum, cats) => sum + Object.keys(cats).length, 0)} catégories</span>
+      </div>`;
       html += `<div class="card-grid">`;
       for (const lesson of lessonKeys) {
         const categories = Object.keys(db[lesson] || {});
@@ -777,12 +908,14 @@
     // 10. SÉLECTION D'UN COURS
     // ============================================================
     window.selectLesson = function(lesson) {
+      db = loadDB();
       currentLesson = lesson;
       currentCategory = null;
       renderCategories(lesson);
     };
 
     function renderCategories(lesson) {
+      db = loadDB();
       const categories = Object.keys(db[lesson] || {});
       let isProg = (currentRole === 'programmeur');
 
@@ -792,7 +925,10 @@
           <span class="sep">›</span>
           <span style="color:#0b2b3d;font-weight:600;">${lesson}</span>
         </div>
-        <div style="margin-bottom:0.5rem;font-weight:500;color:#1b3b4b;"><i class="fas fa-folder-open"></i> Catégories</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+          <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-folder-open"></i> Catégories</span>
+          <span style="font-size:0.8rem;color:#678c9e;">${categories.length} catégorie(s)</span>
+        </div>
       `;
 
       if (categories.length === 0) {
@@ -813,9 +949,20 @@
         html += `</div>`;
       }
 
+      // Formulaire d'ajout de catégorie (Programmeur uniquement)
+      if (isProg) {
+        html += `
+          <div class="add-category-form">
+            <input type="text" id="newCategoryInput" placeholder="Nom de la nouvelle catégorie" onkeypress="if(event.key==='Enter') addCategoryToLesson('${lesson}')">
+            <button class="btn-primary btn-success" onclick="addCategoryToLesson('${lesson}')"><i class="fas fa-plus"></i> Ajouter une catégorie</button>
+          </div>
+        `;
+      }
+
       html += `
-        <div style="margin-top:0.8rem;">
-          <button class="btn-primary btn-secondary" onclick="renderAccueil()"><i class="fas fa-arrow-left"></i> Retour à l'accueil</button>
+        <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn-primary btn-secondary" onclick="renderAccueil()"><i class="fas fa-arrow-left"></i> Retour</button>
+          <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
         </div>
       `;
 
@@ -823,14 +970,55 @@
     }
 
     // ============================================================
-    // 11. SÉLECTION D'UNE CATÉGORIE (Lancement de l'examen)
+    // 11. AJOUT DE CATÉGORIE (Programmeur)
+    // ============================================================
+    window.addCategoryToLesson = function(lesson) {
+      const input = document.getElementById('newCategoryInput');
+      if (!input) return;
+      const categoryName = input.value.trim();
+      if (!categoryName) {
+        alert('Veuillez entrer un nom de catégorie.');
+        return;
+      }
+
+      db = loadDB();
+      if (!db[lesson]) db[lesson] = {};
+      if (db[lesson][categoryName]) {
+        alert('Cette catégorie existe déjà dans ce cours.');
+        return;
+      }
+
+      db[lesson][categoryName] = [];
+      saveDB(db);
+
+      // Créer une entrée de classement vide
+      ranking = loadRanking();
+      const key = lesson + '|' + categoryName;
+      if (!ranking[key]) {
+        ranking[key] = [];
+        saveRanking(ranking);
+      }
+
+      input.value = '';
+      showToast('✅ Catégorie "' + categoryName + '" ajoutée avec succès !');
+      renderCategories(lesson);
+    };
+
+    // ============================================================
+    // 12. LANCEMENT DE L'EXAMEN
     // ============================================================
     window.selectCategory = function(lesson, category) {
+      db = loadDB();
       currentLesson = lesson;
       currentCategory = category;
       currentExamKey = lesson + '|' + category;
 
       const rawQuestions = db[lesson]?.[category] || [];
+      if (rawQuestions.length === 0) {
+        alert('Cette catégorie ne contient aucune question.');
+        return;
+      }
+
       questions = rawQuestions.map(q => ({
         ...q,
         answered: false,
@@ -838,9 +1026,9 @@
         isCorrect: false
       }));
       currentIndex = 0;
-      examStarted = true;
+      selectedOption = null;
+      examCompleted = false;
 
-      // Cacher l'accueil, afficher les questions
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       questionContainer.classList.remove('hidden');
       exitExamBtn.style.display = 'inline-flex';
@@ -849,9 +1037,14 @@
     };
 
     // ============================================================
-    // 12. AFFICHAGE DES QUESTIONS
+    // 13. AFFICHAGE DES QUESTIONS
     // ============================================================
     function renderQuestion(index) {
+      if (examCompleted) {
+        showResultPage();
+        return;
+      }
+
       if (!questions.length || index < 0 || index >= questions.length) {
         questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-file-pen"></i><p>Aucune question disponible</p></div>`;
         return;
@@ -861,49 +1054,71 @@
       const total = questions.length;
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+      const isAnswered = q.answered;
+
       let optionsHtml = '';
       q.options.forEach((opt, optIdx) => {
         let classes = 'option-item';
         let marker = letters[optIdx] || (optIdx + 1);
 
-        if (q.answered) {
+        if (isAnswered) {
           classes += ' disabled';
           if (optIdx === q.correctIndex) {
             classes += ' correct';
           } else if (optIdx === q.userAnswer && optIdx !== q.correctIndex) {
             classes += ' wrong';
           }
+        } else {
+          if (selectedOption === optIdx) {
+            classes += ' selected';
+          }
         }
 
         optionsHtml += `
-          <div class="${classes}" data-index="${optIdx}" onclick="window.handleOptionClick(${index}, ${optIdx})">
+          <div class="${classes}" data-index="${optIdx}" onclick="${isAnswered ? '' : `window.selectOption(${index}, ${optIdx})`}">
             <span class="marker">${marker}</span>
             <span class="option-text">${opt}</span>
           </div>
         `;
       });
 
+      let confirmHtml = '';
+      if (!isAnswered) {
+        confirmHtml = `
+          <div class="confirm-bar">
+            <button class="btn-primary btn-success" onclick="window.confirmAnswer(${index})" ${selectedOption === null ? 'disabled' : ''}>
+              <i class="fas fa-check"></i> Confirmer la réponse
+            </button>
+            <button class="btn-primary btn-outline" onclick="window.clearSelection(${index})">
+              <i class="fas fa-undo"></i> Annuler
+            </button>
+          </div>
+        `;
+      }
+
       let navButtons = '';
       const isLast = (index === total - 1);
       const isFirst = (index === 0);
 
-      if (!isFirst) {
+      if (!isFirst && isAnswered) {
         navButtons += `<button class="btn-primary btn-outline" onclick="window.goToQuestion(${index - 1})"><i class="fas fa-arrow-right"></i> Précédent</button>`;
+      } else if (!isFirst) {
+        navButtons += `<div></div>`;
       } else {
         navButtons += `<div></div>`;
       }
 
       if (isLast) {
-        if (q.answered) {
-          navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Voir le résultat</button>`;
+        if (isAnswered) {
+          navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Terminer l'examen</button>`;
         } else {
-          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Répondez d'abord</button>`;
+          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Confirmez d'abord</button>`;
         }
       } else {
-        if (q.answered) {
+        if (isAnswered) {
           navButtons += `<button class="btn-primary" onclick="window.goToQuestion(${index + 1})"><i class="fas fa-arrow-left"></i> Suivant</button>`;
         } else {
-          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Répondez d'abord</button>`;
+          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Confirmez d'abord</button>`;
         }
       }
 
@@ -915,12 +1130,16 @@
             <span onclick="selectLesson('${currentLesson}')">${currentLesson}</span>
             <span class="sep">›</span>
             <span style="color:#0b2b3d;font-weight:600;">${currentCategory}</span>
+            <span style="margin-left:auto;font-size:0.7rem;color:#678c9e;">
+              <i class="fas fa-database"></i> ${questions.filter(q => q.answered).length}/${questions.length}
+            </span>
           </div>
           <div class="qcm-question">
             <span class="badge">Question ${index+1} sur ${total}</span>
             ${q.question}
           </div>
           <div class="options">${optionsHtml}</div>
+          ${confirmHtml}
           <div class="nav-buttons">
             ${navButtons}
             <span class="progress-info"><i class="fas fa-arrows-left-right"></i> ${index+1}/${total}</span>
@@ -933,16 +1152,32 @@
     }
 
     // ============================================================
-    // 13. INTERACTIONS
+    // 14. SÉLECTION ET CONFIRMATION
     // ============================================================
-    window.handleOptionClick = function(qIdx, optIdx) {
-      if (qIdx < 0 || qIdx >= questions.length) return;
+    window.selectOption = function(qIdx, optIdx) {
+      if (qIdx !== currentIndex) return;
       const q = questions[qIdx];
       if (q.answered) return;
+      selectedOption = optIdx;
+      renderQuestion(qIdx);
+    };
 
-      q.userAnswer = optIdx;
+    window.clearSelection = function(qIdx) {
+      if (qIdx !== currentIndex) return;
+      selectedOption = null;
+      renderQuestion(qIdx);
+    };
+
+    window.confirmAnswer = function(qIdx) {
+      if (qIdx !== currentIndex) return;
+      const q = questions[qIdx];
+      if (q.answered) return;
+      if (selectedOption === null) return;
+
+      q.userAnswer = selectedOption;
       q.answered = true;
-      q.isCorrect = (optIdx === q.correctIndex);
+      q.isCorrect = (selectedOption === q.correctIndex);
+      selectedOption = null;
 
       renderQuestion(qIdx);
     };
@@ -950,32 +1185,30 @@
     window.goToQuestion = function(index) {
       if (index < 0 || index >= questions.length) return;
       currentIndex = index;
+      selectedOption = null;
       renderQuestion(index);
     };
 
+    // ============================================================
+    // 15. FIN DE L'EXAMEN
+    // ============================================================
     window.finishExam = function() {
       const allAnswered = questions.every(q => q.answered === true);
       if (!allAnswered) {
-        alert('Veuillez répondre à toutes les questions avant de voir le résultat.');
+        alert('Veuillez répondre à toutes les questions avant de terminer.');
         return;
       }
+
+      examCompleted = true;
       const correctCount = questions.filter(q => q.isCorrect === true).length;
       const total = questions.length;
       const percent = Math.round((correctCount / total) * 100);
-      
-      let grade = '';
-      if (percent >= 90) grade = '⭐ Excellent !';
-      else if (percent >= 70) grade = '👍 Très bien !';
-      else if (percent >= 50) grade = '📖 Peut mieux faire';
-      else grade = '💪 Réessayez';
 
-      // Sauvegarder le résultat pour le classement
       if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
+        ranking = loadRanking();
         if (!ranking[currentExamKey]) ranking[currentExamKey] = [];
-        // Vérifier si le pseudo existe déjà
         const existing = ranking[currentExamKey].find(r => r.pseudo === currentPseudo);
         if (existing) {
-          // Mettre à jour uniquement si meilleur score
           if (percent > existing.score) {
             existing.score = percent;
             existing.correct = correctCount;
@@ -994,20 +1227,246 @@
         saveRanking(ranking);
       }
 
-      alert(`🎯 Examen terminé !\n\nNote: ${correctCount}/${total} (${percent}%)\n${grade}`);
-      scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
+      showResultPage();
+    };
 
-      // Afficher le classement si étudiant
-      if (currentRole === 'etudiant') {
-        renderClassement();
-        document.querySelector('[data-tab="tabClassement"]').click();
+    function showResultPage() {
+      const correctCount = questions.filter(q => q.isCorrect === true).length;
+      const total = questions.length;
+      const percent = Math.round((correctCount / total) * 100);
+
+      let grade = '';
+      let emoji = '';
+      if (percent >= 90) { grade = 'Excellent !'; emoji = '⭐'; }
+      else if (percent >= 70) { grade = 'Très bien !'; emoji = '👍'; }
+      else if (percent >= 50) { grade = 'Peut mieux faire'; emoji = '📖'; }
+      else { grade = 'Réessayez'; emoji = '💪'; }
+
+      const html = `
+        <div class="result-page">
+          <h2 style="color:#0b2b3d;margin-bottom:0.5rem;">🎯 Résultat de l'examen</h2>
+          <p style="color:#577b8b;">${currentLesson} › ${currentCategory}</p>
+          <div class="big-score">
+            <span class="percent">${percent}%</span>
+          </div>
+          <div style="font-size:1.2rem;color:#0b2b3d;">${correctCount} / ${total} bonnes réponses</div>
+          <div class="grade">${emoji} ${grade}</div>
+          <div class="stats">
+            <div class="stat-item correct">
+              <div class="num">${correctCount}</div>
+              <div class="label"><i class="fas fa-check-circle" style="color:#1b8b6d;"></i> Correctes</div>
+            </div>
+            <div class="stat-item wrong">
+              <div class="num">${total - correctCount}</div>
+              <div class="label"><i class="fas fa-times-circle" style="color:#c73b3b;"></i> Incorrectes</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+            <button class="btn-primary" onclick="window.showDetails()"><i class="fas fa-list"></i> Voir les détails</button>
+            <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
+            ${currentRole === 'etudiant' ? `<button class="btn-primary btn-secondary" onclick="window.goToClassement()"><i class="fas fa-trophy"></i> Voir le classement</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      questionContainer.innerHTML = html;
+      scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
+    }
+
+    // ============================================================
+    // 16. DÉTAILS DES RÉPONSES
+    // ============================================================
+    window.showDetails = function() {
+      let html = `
+        <div style="background:white;border-radius:24px;padding:1.5rem;border:1px solid #e5edf3;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+            <h3 style="color:#0b2b3d;"><i class="fas fa-list"></i> Détail des réponses</h3>
+            <button class="btn-primary btn-secondary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
+          </div>
+      `;
+
+      questions.forEach((q, idx) => {
+        const isCorrect = q.isCorrect;
+        const icon = isCorrect ? '✅' : '❌';
+        const color = isCorrect ? '#1b8b6d' : '#c73b3b';
+        html += `
+          <div style="padding:1rem;margin-bottom:0.8rem;border-radius:16px;background:${isCorrect ? '#e8f5ef' : '#fce7e7'};border-left:4px solid ${color};">
+            <div style="font-weight:600;font-size:0.9rem;color:#0b2b3d;">${icon} Question ${idx+1}</div>
+            <div style="margin:0.3rem 0;color:#1b3b4b;">${q.question}</div>
+            <div style="font-size:0.9rem;color:#577b8b;">
+              <span style="color:#1b8b6d;">✓ Bonne réponse : ${q.options[q.correctIndex]}</span>
+              ${q.userAnswer !== q.correctIndex ? `<br><span style="color:#c73b3b;">✗ Votre réponse : ${q.options[q.userAnswer]}</span>` : ''}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+          <div style="margin-top:1rem;display:flex;gap:1rem;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
+            <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
+          </div>
+        </div>
+      `;
+
+      questionContainer.innerHTML = html;
+    };
+
+    // ============================================================
+    // 17. CLASSEMENT
+    // ============================================================
+    window.goToClassement = function() {
+      document.querySelector('[data-tab="tabClassement"]').click();
+      renderClassement();
+    };
+
+    function renderClassement() {
+      ranking = loadRanking();
+      const allKeys = Object.keys(ranking);
+      
+      if (allKeys.length === 0) {
+        classementContent.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-trophy"></i>
+            <p style="font-weight:500;">Aucun classement disponible</p>
+            <p style="font-size:0.9rem;">Les résultats apparaîtront après les premiers examens.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const dbData = loadDB();
+      const validKeys = allKeys.filter(key => {
+        const [lesson, cat] = key.split('|');
+        return dbData[lesson] && dbData[lesson][cat];
+      });
+
+      if (validKeys.length === 0) {
+        classementContent.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-trophy"></i>
+            <p style="font-weight:500;">Aucun classement disponible</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
+          <div style="font-weight:600;color:#0b2b3d;"><i class="fas fa-trophy" style="color:#f5b342;"></i> Classement des examens</div>
+          <button class="refresh-btn" onclick="renderClassement()" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label style="font-weight:600;color:#0b2b3d;"><i class="fas fa-filter"></i> Choisir un examen :</label>
+          <select id="rankingSelector" style="padding:0.6rem 1.2rem;border-radius:30px;border:1px solid #d9e2e9;font-size:1rem;margin-left:0.5rem;width:auto;min-width:200px;" onchange="window.displayRanking()">
+      `;
+
+      validKeys.forEach(key => {
+        const [lesson, cat] = key.split('|');
+        const selected = (key === currentExamKey) ? 'selected' : '';
+        html += `<option value="${key}" ${selected}>${lesson} › ${cat}</option>`;
+      });
+
+      html += `</select>
+        </div>
+        <div id="rankingDisplay"></div>
+      `;
+
+      classementContent.innerHTML = html;
+      displayRanking();
+    }
+
+    window.displayRanking = function() {
+      ranking = loadRanking();
+      const selector = document.getElementById('rankingSelector');
+      if (!selector) return;
+      const key = selector.value;
+      const [lesson, cat] = key.split('|');
+      const scores = ranking[key] || [];
+
+      const display = document.getElementById('rankingDisplay');
+      if (scores.length === 0) {
+        display.innerHTML = `
+          <div class="empty-state" style="padding:1.5rem;">
+            <i class="fas fa-trophy"></i>
+            <p>Aucun résultat pour cet examen</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...scores].sort((a, b) => b.score - a.score);
+
+      let html = `
+        <div style="font-weight:600;color:#0b2b3d;margin-bottom:0.5rem;">
+          <i class="fas fa-trophy" style="color:#f5b342;"></i> Classement - ${lesson} › ${cat}
+          <span style="font-size:0.8rem;color:#678c9e;margin-left:0.5rem;">(${scores.length} participant(s))</span>
+        </div>
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Étudiant</th>
+              <th style="text-align:center;">Score</th>
+              <th style="text-align:center;">Réponses</th>
+              <th style="text-align:center;">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sorted.forEach((entry, idx) => {
+        const isFirst = idx === 0;
+        const isCurrent = entry.pseudo === currentPseudo;
+        html += `
+          <tr class="${isFirst ? 'first' : ''}" style="${isCurrent ? 'background:#e8f5ef;' : ''}">
+            <td class="rank-num">
+              ${isFirst ? '<span class="rank-star">⭐</span>' : (idx + 1)}
+            </td>
+            <td>${entry.pseudo} ${isCurrent ? '<span style="font-size:0.7rem;background:#2a7f6e;color:white;padding:0.1rem 0.5rem;border-radius:30px;">Vous</span>' : ''}</td>
+            <td class="rank-score" style="text-align:center;">${entry.score}%</td>
+            <td style="text-align:center;">${entry.correct}/${entry.total}</td>
+            <td style="text-align:center;font-size:0.8rem;color:#678c9e;">${entry.date || ''}</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      display.innerHTML = html;
+    };
+
+    // ============================================================
+    // 18. SUPPRESSION
+    // ============================================================
+    window.deleteLesson = function(lesson) {
+      if (!confirm(`Supprimer le cours "${lesson}" et toutes ses catégories ?`)) return;
+      db = loadDB();
+      delete db[lesson];
+      saveDB(db);
+      renderAccueil();
+    };
+
+    window.deleteCategory = function(lesson, category) {
+      if (!confirm(`Supprimer la catégorie "${category}" du cours "${lesson}" ?`)) return;
+      db = loadDB();
+      if (db[lesson]) {
+        delete db[lesson][category];
+        if (Object.keys(db[lesson]).length === 0) {
+          delete db[lesson];
+        }
+        saveDB(db);
+        renderCategories(lesson);
       }
     };
 
+    // ============================================================
+    // 19. SORTIE
+    // ============================================================
     window.exitExam = function() {
-      examStarted = false;
+      examCompleted = false;
       questions = [];
       currentIndex = 0;
+      selectedOption = null;
       questionContainer.innerHTML = '';
       questionContainer.classList.add('hidden');
       exitExamBtn.style.display = 'none';
@@ -1028,99 +1487,7 @@
     }
 
     // ============================================================
-    // 14. CLASSEMENT
-    // ============================================================
-    function renderClassement() {
-      if (!currentExamKey) {
-        classementContent.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-trophy"></i>
-            <p style="font-weight:500;">Aucun examen sélectionné</p>
-            <p style="font-size:0.9rem;">Passez d'abord un examen pour voir le classement.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const scores = ranking[currentExamKey] || [];
-      if (scores.length === 0) {
-        classementContent.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-trophy"></i>
-            <p style="font-weight:500;">Aucun résultat pour cet examen</p>
-            <p style="font-size:0.9rem;">Soyez le premier à passer l'examen !</p>
-          </div>
-        `;
-        return;
-      }
-
-      // Trier par score décroissant
-      const sorted = [...scores].sort((a, b) => b.score - a.score);
-
-      let html = `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
-          <div style="font-weight:600;color:#0b2b3d;">
-            <i class="fas fa-trophy" style="color:#f5b342;"></i> Classement - ${currentLesson} › ${currentCategory}
-          </div>
-          <button class="refresh-btn" onclick="renderClassement()" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
-        </div>
-        <table class="ranking-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Étudiant</th>
-              <th style="text-align:center;">Score</th>
-              <th style="text-align:center;">Réponses</th>
-              <th style="text-align:center;">Date</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      sorted.forEach((entry, idx) => {
-        const isFirst = idx === 0;
-        const isCurrent = entry.pseudo === currentPseudo;
-        html += `
-          <tr class="${isFirst ? 'first' : ''} ${isCurrent ? 'current-user' : ''}" style="${isCurrent ? 'background:#e8f5ef;' : ''}">
-            <td class="rank-num">
-              ${isFirst ? '<span class="rank-star">⭐</span>' : (idx + 1)}
-            </td>
-            <td>${entry.pseudo} ${isCurrent ? '<span style="font-size:0.7rem;background:#2a7f6e;color:white;padding:0.1rem 0.5rem;border-radius:30px;">Vous</span>' : ''}</td>
-            <td class="rank-score" style="text-align:center;">${entry.score}%</td>
-            <td style="text-align:center;">${entry.correct}/${entry.total}</td>
-            <td style="text-align:center;font-size:0.8rem;color:#678c9e;">${entry.date || ''}</td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody></table>`;
-      classementContent.innerHTML = html;
-    }
-
-    // ============================================================
-    // 15. SUPPRESSION (Programmeur uniquement)
-    // ============================================================
-    window.deleteLesson = function(lesson) {
-      if (!confirm(`Supprimer le cours "${lesson}" et toutes ses catégories ?`)) return;
-      delete db[lesson];
-      saveDB(db);
-      renderAccueil();
-    };
-
-    window.deleteCategory = function(lesson, category) {
-      if (!confirm(`Supprimer la catégorie "${category}" du cours "${lesson}" ?`)) return;
-      if (db[lesson]) {
-        delete db[lesson][category];
-        if (Object.keys(db[lesson]).length === 0) {
-          delete db[lesson];
-        }
-        saveDB(db);
-        renderCategories(lesson);
-      }
-    };
-
-    // ============================================================
-    // 16. ENREGISTREMENT D'UN NOUVEL EXAMEN (Programmeur)
+    // 20. ENREGISTREMENT (Programmeur)
     // ============================================================
     function parseQuestionsText(text) {
       const lines = text.split('\n').filter(line => line.trim().length > 0);
@@ -1171,11 +1538,19 @@
         return;
       }
 
+      db = loadDB();
       if (!db[lesson]) db[lesson] = {};
       db[lesson][category] = parsedQuestions;
       saveDB(db);
 
-      alert(`✅ Examen enregistré !\nCours: ${lesson}\nCatégorie: ${category}\nQuestions: ${parsedQuestions.length}`);
+      ranking = loadRanking();
+      const key = lesson + '|' + category;
+      if (!ranking[key]) {
+        ranking[key] = [];
+        saveRanking(ranking);
+      }
+
+      alert(`✅ Examen enregistré !\nCours: ${lesson}\nCatégorie: ${category}\nQuestions: ${parsedQuestions.length}\n\nL'examen est maintenant disponible pour les étudiants.`);
 
       newLessonName.value = '';
       newCategoryName.value = '';
@@ -1195,10 +1570,12 @@
     clearFormBtn.addEventListener('click', clearForm);
 
     // ============================================================
-    // 17. CHARGEMENT INITIAL
+    // 21. CHARGEMENT INITIAL
     // ============================================================
     window.addEventListener('load', function() {
-      // Exemple par défaut
+      db = loadDB();
+      ranking = loadRanking();
+      
       if (Object.keys(db).length === 0) {
         db = {
           "Physique - Ondes": {
@@ -1219,25 +1596,15 @@
           }
         };
         saveDB(db);
-      }
-
-      // Exemple de classement
-      if (Object.keys(ranking).length === 0) {
+        
         ranking = {
-          "Physique - Ondes|Chapitre 1": [
-            { pseudo: "Alice", score: 100, correct: 3, total: 3, date: "2024-01-15 14:30" },
-            { pseudo: "Bob", score: 67, correct: 2, total: 3, date: "2024-01-15 15:20" },
-            { pseudo: "Charlie", score: 33, correct: 1, total: 3, date: "2024-01-16 09:10" }
-          ],
-          "Histoire|Révision": [
-            { pseudo: "Diana", score: 100, correct: 2, total: 2, date: "2024-01-16 10:00" },
-            { pseudo: "Eve", score: 50, correct: 1, total: 2, date: "2024-01-16 11:30" }
-          ]
+          "Physique - Ondes|Chapitre 1": [],
+          "Physique - Ondes|Chapitre 2": [],
+          "Histoire|Révision": []
         };
         saveRanking(ranking);
       }
 
-      // Cacher les contenus au départ
       mainContent.classList.add('hidden');
       programmeurLogin.classList.add('hidden');
       etudiantLogin.classList.add('hidden');
