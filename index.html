@@ -8,6 +8,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  
+  <!-- Firebase SDKs -->
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js"
+      }
+    }
+  </script>
+  
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
@@ -571,7 +582,7 @@
   <h1><i class="fas fa-brain"></i> TAKE IT EASY</h1>
   <div class="subhead">
     <span><i class="fas fa-graduation-cap"></i> Plateforme d'examens</span>
-    <span><i class="fas fa-sync-alt"></i> <span class="sync-badge"><i class="fas fa-database"></i> Synchronisé</span></span>
+    <span><i class="fas fa-sync-alt"></i> <span class="sync-badge" id="syncStatus"><i class="fas fa-database"></i> Synchronisé</span></span>
   </div>
 
   <div class="panel" id="mainPanel">
@@ -705,1094 +716,1216 @@
   </div>
 </div>
 
-<script>
-  (function(){
-    "use strict";
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-    const PROG_PASSWORD = '01072003';
-    const DB_KEY = 'take_it_easy_exams_v6';
-    const RANKING_KEY = 'take_it_easy_ranking_v6';
+  // Configuration Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyCf9zanMm3Jh_dr9IOtBiIngBTDkKuLLP4",
+    authDomain: "qcmp-8c10f.firebaseapp.com",
+    projectId: "qcmp-8c10f",
+    storageBucket: "qcmp-8c10f.firebasestorage.app",
+    messagingSenderId: "153943680116",
+    appId: "1:153943680116:web:b7ccb3f3079c9f5214dd21",
+    measurementId: "G-66JJL1Q77T"
+  };
 
-    function loadDB() {
-      try { const data = localStorage.getItem(DB_KEY); return data ? JSON.parse(data) : {}; } catch { return {}; }
+  // Initialisation Firebase
+  const app = initializeApp(firebaseConfig);
+  const dbFirestore = getFirestore(app);
+
+  const PROG_PASSWORD = '01072003';
+
+  let db = {};
+  let ranking = {};
+  let currentRole = null;
+  let currentPseudo = null;
+  let currentLesson = null;
+  let currentCategory = null;
+  let currentSubPart = null;
+  let questions = [];
+  let currentIndex = 0;
+  let selectedOption = null;
+  let examCompleted = false;
+  let currentExamKey = null;
+  let navigationStack = [];
+
+  // ===== FONCTIONS DE CHARGEMENT/SAUVEGARDE FIREBASE =====
+  async function loadDB() {
+    try {
+      const snap = await getDoc(doc(dbFirestore, "database", "exams"));
+      return snap.exists() ? snap.data() : {};
+    } catch (error) {
+      console.error("Erreur lors du chargement des examens:", error);
+      return {};
     }
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  }
 
-    function loadRanking() {
-      try { const data = localStorage.getItem(RANKING_KEY); return data ? JSON.parse(data) : {}; } catch { return {}; }
+  async function saveDB(data) {
+    try {
+      await setDoc(doc(dbFirestore, "database", "exams"), data);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde des examens:", error);
+      return false;
     }
-    function saveRanking(ranking) { localStorage.setItem(RANKING_KEY, JSON.stringify(ranking)); }
+  }
 
-    let db = loadDB();
-    let ranking = loadRanking();
-    let currentRole = null;
-    let currentPseudo = null;
-    let currentLesson = null;
-    let currentCategory = null;
-    let currentSubPart = null;
-    let questions = [];
-    let currentIndex = 0;
-    let selectedOption = null;
-    let examCompleted = false;
-    let currentExamKey = null;
-    let navigationStack = [];
-
-    // Références DOM
-    const pageRole = document.getElementById('pageRole');
-    const pageProgLogin = document.getElementById('pageProgLogin');
-    const pageEtudLogin = document.getElementById('pageEtudLogin');
-    const pageMain = document.getElementById('pageMain');
-    const mainPanel = document.getElementById('mainPanel');
-    const tabAjouterBtn = document.getElementById('tabAjouterBtn');
-    const tabClassementBtn = document.getElementById('tabClassementBtn');
-    const accueilContent = document.getElementById('accueilContent');
-    const questionContainer = document.getElementById('questionContainer');
-    const examContainer = document.getElementById('examContainer');
-    const scoreDisplay = document.getElementById('scoreDisplay');
-    const exitExamBtn = document.getElementById('exitExamBtn');
-    const classementContent = document.getElementById('classementContent');
-
-    const newLessonName = document.getElementById('newLessonName');
-    const newCategoryName = document.getElementById('newCategoryName');
-    const newSubPartName = document.getElementById('newSubPartName');
-    const newQuestionsText = document.getElementById('newQuestionsText');
-    const saveExamBtn = document.getElementById('saveExamBtn');
-    const clearFormBtn = document.getElementById('clearFormBtn');
-
-    // Fonctions de navigation entre pages
-    function showPage(pageId) {
-      document.querySelectorAll('.page-container').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
+  async function loadRanking() {
+    try {
+      const snap = await getDoc(doc(dbFirestore, "database", "ranking"));
+      return snap.exists() ? snap.data() : {};
+    } catch (error) {
+      console.error("Erreur lors du chargement du classement:", error);
+      return {};
     }
+  }
 
-    // Sélection du rôle
-    window.selectRole = function(role) {
-      db = loadDB();
-      ranking = loadRanking();
-      currentRole = role;
-      
-      if (role === 'programmeur') {
-        mainPanel.classList.remove('role-etudiant');
-      } else {
-        mainPanel.classList.add('role-etudiant');
-      }
-      
-      if (role === 'programmeur') {
-        showPage('pageProgLogin');
-        document.getElementById('progPassword').value = '';
-        document.getElementById('progError').textContent = '';
-      } else {
-        showPage('pageEtudLogin');
-        document.getElementById('etudiantPseudo').value = '';
-        document.getElementById('etudiantError').textContent = '';
-        document.getElementById('etudiantSuccess').textContent = '';
-      }
-    };
+  async function saveRanking(data) {
+    try {
+      await setDoc(doc(dbFirestore, "database", "ranking"), data);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde du classement:", error);
+      return false;
+    }
+  }
 
-    window.backToRole = function() {
-      currentRole = null;
-      currentPseudo = null;
-      currentLesson = null;
-      currentCategory = null;
-      currentSubPart = null;
-      examCompleted = false;
-      questions = [];
-      currentIndex = 0;
-      selectedOption = null;
-      navigationStack = [];
-      examContainer.classList.remove('active');
-      examContainer.style.display = 'none';
-      questionContainer.innerHTML = '';
-      exitExamBtn.style.display = 'none';
-      scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      document.querySelector('[data-tab="tabAccueil"]').classList.add('active');
+  // ===== FONCTIONS UTILITAIRES =====
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position: fixed; bottom: 20px; right: 20px; background: #1e4f5e; color: white;
+      padding: 1rem 2rem; border-radius: 30px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 9999;
+      animation: fadeIn 0.3s ease;
+    `;
+    toast.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 2000);
+  }
+
+  function showLoading(message = "Chargement...") {
+    const status = document.getElementById('syncStatus');
+    if (status) {
+      status.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${message}`;
+    }
+  }
+
+  function hideLoading() {
+    const status = document.getElementById('syncStatus');
+    if (status) {
+      status.innerHTML = `<i class="fas fa-database"></i> Synchronisé`;
+    }
+  }
+
+  // Références DOM
+  const pageRole = document.getElementById('pageRole');
+  const pageProgLogin = document.getElementById('pageProgLogin');
+  const pageEtudLogin = document.getElementById('pageEtudLogin');
+  const pageMain = document.getElementById('pageMain');
+  const mainPanel = document.getElementById('mainPanel');
+  const tabAjouterBtn = document.getElementById('tabAjouterBtn');
+  const tabClassementBtn = document.getElementById('tabClassementBtn');
+  const accueilContent = document.getElementById('accueilContent');
+  const questionContainer = document.getElementById('questionContainer');
+  const examContainer = document.getElementById('examContainer');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const exitExamBtn = document.getElementById('exitExamBtn');
+  const classementContent = document.getElementById('classementContent');
+
+  const newLessonName = document.getElementById('newLessonName');
+  const newCategoryName = document.getElementById('newCategoryName');
+  const newSubPartName = document.getElementById('newSubPartName');
+  const newQuestionsText = document.getElementById('newQuestionsText');
+  const saveExamBtn = document.getElementById('saveExamBtn');
+  const clearFormBtn = document.getElementById('clearFormBtn');
+
+  // Fonctions de navigation entre pages
+  function showPage(pageId) {
+    document.querySelectorAll('.page-container').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+  }
+
+  // Sélection du rôle
+  window.selectRole = async function(role) {
+    showLoading("Chargement des données...");
+    
+    db = await loadDB();
+    ranking = await loadRanking();
+    hideLoading();
+    
+    currentRole = role;
+    
+    if (role === 'programmeur') {
       mainPanel.classList.remove('role-etudiant');
-      showPage('pageRole');
-    };
-
-    // Login programmeur
-    window.loginProgrammeur = function() {
-      const pwd = document.getElementById('progPassword').value;
-      if (pwd === PROG_PASSWORD) {
-        document.getElementById('progError').textContent = '';
-        showPage('pageMain');
-        tabAjouterBtn.classList.remove('hidden');
-        tabClassementBtn.classList.add('hidden');
-        document.querySelector('[data-tab="tabAccueil"]').click();
-        renderAccueil();
-        exitExamBtn.style.display = 'none';
-        examContainer.style.display = 'none';
-        examContainer.classList.remove('active');
-        mainPanel.classList.remove('role-etudiant');
-      } else {
-        document.getElementById('progError').textContent = '❌ Mot de passe incorrect';
-      }
-    };
-
-    // Login étudiant
-    window.loginEtudiant = function() {
-      const pseudo = document.getElementById('etudiantPseudo').value.trim();
-      if (!pseudo) {
-        document.getElementById('etudiantError').textContent = '❌ Veuillez entrer un pseudo';
-        document.getElementById('etudiantSuccess').textContent = '';
-        return;
-      }
-
-      ranking = loadRanking();
-      let pseudoExists = false;
-      for (const key in ranking) {
-        if (ranking[key].some(r => r.pseudo === pseudo)) {
-          pseudoExists = true;
-          break;
-        }
-      }
-
-      if (pseudoExists) {
-        document.getElementById('etudiantError').textContent = '❌ Ce pseudo est déjà utilisé. Veuillez en choisir un autre.';
-        document.getElementById('etudiantSuccess').textContent = '';
-        return;
-      }
-
+    } else {
+      mainPanel.classList.add('role-etudiant');
+    }
+    
+    if (role === 'programmeur') {
+      showPage('pageProgLogin');
+      document.getElementById('progPassword').value = '';
+      document.getElementById('progError').textContent = '';
+    } else {
+      showPage('pageEtudLogin');
+      document.getElementById('etudiantPseudo').value = '';
       document.getElementById('etudiantError').textContent = '';
-      document.getElementById('etudiantSuccess').textContent = '✅ Pseudo disponible ! Bienvenue ' + pseudo;
-      
-      currentPseudo = pseudo;
+      document.getElementById('etudiantSuccess').textContent = '';
+    }
+  };
+
+  window.backToRole = function() {
+    currentRole = null;
+    currentPseudo = null;
+    currentLesson = null;
+    currentCategory = null;
+    currentSubPart = null;
+    examCompleted = false;
+    questions = [];
+    currentIndex = 0;
+    selectedOption = null;
+    navigationStack = [];
+    examContainer.classList.remove('active');
+    examContainer.style.display = 'none';
+    questionContainer.innerHTML = '';
+    exitExamBtn.style.display = 'none';
+    scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector('[data-tab="tabAccueil"]').classList.add('active');
+    mainPanel.classList.remove('role-etudiant');
+    showPage('pageRole');
+  };
+
+  // Login programmeur
+  window.loginProgrammeur = function() {
+    const pwd = document.getElementById('progPassword').value;
+    if (pwd === PROG_PASSWORD) {
+      document.getElementById('progError').textContent = '';
       showPage('pageMain');
-      tabAjouterBtn.classList.add('hidden');
-      tabClassementBtn.classList.remove('hidden');
+      tabAjouterBtn.classList.remove('hidden');
+      tabClassementBtn.classList.add('hidden');
       document.querySelector('[data-tab="tabAccueil"]').click();
       renderAccueil();
       exitExamBtn.style.display = 'none';
       examContainer.style.display = 'none';
       examContainer.classList.remove('active');
-      mainPanel.classList.add('role-etudiant');
-    };
+      mainPanel.classList.remove('role-etudiant');
+    } else {
+      document.getElementById('progError').textContent = '❌ Mot de passe incorrect';
+    }
+  };
 
-    // Onglets
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        if (this.dataset.tab === 'tabActualiser') return;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        const target = document.getElementById(this.dataset.tab);
-        if (target) target.classList.add('active');
-        examContainer.style.display = 'none';
-        examContainer.classList.remove('active');
-        exitExamBtn.style.display = 'none';
-        if (this.dataset.tab === 'tabAccueil') renderAccueil();
-        if (this.dataset.tab === 'tabClassement') {
-          renderClassement();
-          navigationStack.push({ type: 'classement' });
-        }
-      });
+  // Login étudiant
+  window.loginEtudiant = async function() {
+    const pseudo = document.getElementById('etudiantPseudo').value.trim();
+    if (!pseudo) {
+      document.getElementById('etudiantError').textContent = '❌ Veuillez entrer un pseudo';
+      document.getElementById('etudiantSuccess').textContent = '';
+      return;
+    }
+
+    ranking = await loadRanking();
+    let pseudoExists = false;
+    for (const key in ranking) {
+      if (ranking[key].some(r => r.pseudo === pseudo)) {
+        pseudoExists = true;
+        break;
+      }
+    }
+
+    if (pseudoExists) {
+      document.getElementById('etudiantError').textContent = '❌ Ce pseudo est déjà utilisé. Veuillez en choisir un autre.';
+      document.getElementById('etudiantSuccess').textContent = '';
+      return;
+    }
+
+    document.getElementById('etudiantError').textContent = '';
+    document.getElementById('etudiantSuccess').textContent = '✅ Pseudo disponible ! Bienvenue ' + pseudo;
+    
+    currentPseudo = pseudo;
+    showPage('pageMain');
+    tabAjouterBtn.classList.add('hidden');
+    tabClassementBtn.classList.remove('hidden');
+    document.querySelector('[data-tab="tabAccueil"]').click();
+    renderAccueil();
+    exitExamBtn.style.display = 'none';
+    examContainer.style.display = 'none';
+    examContainer.classList.remove('active');
+    mainPanel.classList.add('role-etudiant');
+  };
+
+  // Onglets
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (this.dataset.tab === 'tabActualiser') return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      const target = document.getElementById(this.dataset.tab);
+      if (target) target.classList.add('active');
+      examContainer.style.display = 'none';
+      examContainer.classList.remove('active');
+      exitExamBtn.style.display = 'none';
+      if (this.dataset.tab === 'tabAccueil') renderAccueil();
+      if (this.dataset.tab === 'tabClassement') {
+        renderClassement();
+        navigationStack.push({ type: 'classement' });
+      }
     });
+  });
 
-    // ===== FONCTION DE RETOUR UNE ÉTAPE =====
-    window.goBackOneStep = function() {
-      if (navigationStack.length > 0) {
-        const lastState = navigationStack.pop();
-        
-        if (lastState.type === 'accueil') {
-          renderAccueil();
-        } else if (lastState.type === 'categories') {
-          renderCategories(lastState.lesson);
-        } else if (lastState.type === 'subparts') {
-          renderSubParts(lastState.lesson, lastState.category);
-        } else if (lastState.type === 'classement') {
-          renderClassement();
-        } else {
-          renderAccueil();
-        }
+  // ===== FONCTION DE RETOUR UNE ÉTAPE =====
+  window.goBackOneStep = function() {
+    if (navigationStack.length > 0) {
+      const lastState = navigationStack.pop();
+      
+      if (lastState.type === 'accueil') {
+        renderAccueil();
+      } else if (lastState.type === 'categories') {
+        renderCategories(lastState.lesson);
+      } else if (lastState.type === 'subparts') {
+        renderSubParts(lastState.lesson, lastState.category);
+      } else if (lastState.type === 'classement') {
+        renderClassement();
       } else {
         renderAccueil();
       }
-    };
+    } else {
+      renderAccueil();
+    }
+  };
 
-    function renderAccueil() {
-      db = loadDB();
-      const lessonKeys = Object.keys(db);
-      const isProg = (currentRole === 'programmeur');
+  async function renderAccueil() {
+    showLoading("Chargement des cours...");
+    db = await loadDB();
+    hideLoading();
+    
+    const lessonKeys = Object.keys(db);
+    const isProg = (currentRole === 'programmeur');
 
-      if (lessonKeys.length === 0) {
-        accueilContent.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-database"></i>
-            <p style="font-weight:500;">Aucun examen enregistré</p>
-            ${isProg ? '<p style="font-size:0.9rem;">Allez dans l\'onglet "Ajouter un examen" pour créer votre premier examen.</p>' : '<p style="font-size:0.9rem;">Aucun examen disponible pour le moment.</p>'}
-          </div>
-        `;
-        return;
+    if (lessonKeys.length === 0) {
+      accueilContent.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-database"></i>
+          <p style="font-weight:500;">Aucun examen enregistré</p>
+          ${isProg ? '<p style="font-size:0.9rem;">Allez dans l\'onglet "Ajouter un examen" pour créer votre premier examen.</p>' : '<p style="font-size:0.9rem;">Aucun examen disponible pour le moment.</p>'}
+        </div>
+      `;
+      return;
+    }
+
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
+      <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-graduation-cap"></i> Mes cours</span>
+      <span style="font-size:0.8rem;color:#678c9e;"><i class="fas fa-database"></i> ${Object.keys(db).length} cours</span>
+    </div>`;
+    html += `<div class="card-grid">`;
+    for (const lesson of lessonKeys) {
+      const categories = Object.keys(db[lesson] || {});
+      let totalQ = 0;
+      for (const cat of categories) {
+        if (Array.isArray(db[lesson][cat])) {
+          totalQ += db[lesson][cat].length;
+        } else if (typeof db[lesson][cat] === 'object') {
+          for (const sub of Object.keys(db[lesson][cat])) {
+            totalQ += db[lesson][cat][sub].length;
+          }
+        }
       }
+      html += `
+        <div class="card" onclick="window.selectLesson('${lesson}')">
+          <div class="card-title">${lesson}</div>
+          <div class="card-sub">${categories.length} catégorie(s) · ${totalQ} question(s)</div>
+          <span class="card-badge">${totalQ}</span>
+          ${isProg ? `<button class="delete-btn" onclick="event.stopPropagation(); window.deleteLesson('${lesson}')"><i class="fas fa-times"></i></button>` : ''}
+        </div>
+      `;
+    }
+    html += `</div>`;
+    accueilContent.innerHTML = html;
+  }
 
-      let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
-        <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-graduation-cap"></i> Mes cours</span>
-        <span style="font-size:0.8rem;color:#678c9e;"><i class="fas fa-database"></i> ${Object.keys(db).length} cours</span>
-      </div>`;
+  window.selectLesson = function(lesson) {
+    currentLesson = lesson;
+    currentCategory = null;
+    currentSubPart = null;
+    navigationStack.push({ type: 'accueil' });
+    renderCategories(lesson);
+  };
+
+  async function renderCategories(lesson) {
+    showLoading("Chargement des catégories...");
+    db = await loadDB();
+    hideLoading();
+    
+    const categories = Object.keys(db[lesson] || {});
+    const isProg = (currentRole === 'programmeur');
+
+    let html = `
+      <div class="breadcrumb">
+        <span onclick="renderAccueil()"><i class="fas fa-home"></i> Accueil</span>
+        <span class="sep">›</span>
+        <span style="color:#0b2b3d;font-weight:600;">${lesson}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-folder-open"></i> Catégories</span>
+        <span style="font-size:0.8rem;color:#678c9e;">${categories.length} catégorie(s)</span>
+      </div>
+    `;
+
+    if (categories.length === 0) {
+      html += `<div class="empty-state" style="padding:1.5rem;"><i class="fas fa-folder"></i><p>Aucune catégorie dans ce cours</p></div>`;
+    } else {
       html += `<div class="card-grid">`;
-      for (const lesson of lessonKeys) {
-        const categories = Object.keys(db[lesson] || {});
-        let totalQ = 0;
-        for (const cat of categories) {
-          if (Array.isArray(db[lesson][cat])) {
-            totalQ += db[lesson][cat].length;
-          } else if (typeof db[lesson][cat] === 'object') {
-            for (const sub of Object.keys(db[lesson][cat])) {
-              totalQ += db[lesson][cat][sub].length;
-            }
+      for (const cat of categories) {
+        let qCount = 0;
+        if (Array.isArray(db[lesson][cat])) {
+          qCount = db[lesson][cat].length;
+        } else if (typeof db[lesson][cat] === 'object') {
+          for (const sub of Object.keys(db[lesson][cat])) {
+            qCount += db[lesson][cat][sub].length;
           }
         }
         html += `
-          <div class="card" onclick="window.selectLesson('${lesson}')">
-            <div class="card-title">${lesson}</div>
-            <div class="card-sub">${categories.length} catégorie(s) · ${totalQ} question(s)</div>
-            <span class="card-badge">${totalQ}</span>
-            ${isProg ? `<button class="delete-btn" onclick="event.stopPropagation(); window.deleteLesson('${lesson}')"><i class="fas fa-times"></i></button>` : ''}
+          <div class="card" onclick="window.selectCategory('${lesson}','${cat}')">
+            <div class="card-title">${cat}</div>
+            <div class="card-sub">${qCount} question(s)</div>
+            <span class="card-badge">${qCount}</span>
+            ${isProg ? `<button class="delete-btn" onclick="event.stopPropagation(); window.deleteCategory('${lesson}','${cat}')"><i class="fas fa-times"></i></button>` : ''}
           </div>
         `;
       }
       html += `</div>`;
-      accueilContent.innerHTML = html;
     }
 
-    window.selectLesson = function(lesson) {
-      db = loadDB();
-      currentLesson = lesson;
-      currentCategory = null;
-      currentSubPart = null;
-      navigationStack.push({ type: 'accueil' });
-      renderCategories(lesson);
-    };
+    html += `
+      <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
+      </div>
+    `;
 
-    function renderCategories(lesson) {
-      db = loadDB();
-      const categories = Object.keys(db[lesson] || {});
-      const isProg = (currentRole === 'programmeur');
+    accueilContent.innerHTML = html;
+    navigationStack.push({ type: 'categories', lesson: lesson });
+  }
 
-      let html = `
-        <div class="breadcrumb">
-          <span onclick="renderAccueil()"><i class="fas fa-home"></i> Accueil</span>
-          <span class="sep">›</span>
-          <span style="color:#0b2b3d;font-weight:600;">${lesson}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
-          <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-folder-open"></i> Catégories</span>
-          <span style="font-size:0.8rem;color:#678c9e;">${categories.length} catégorie(s)</span>
-        </div>
-      `;
+  window.selectCategory = function(lesson, category) {
+    currentLesson = lesson;
+    currentCategory = category;
+    currentSubPart = null;
 
-      if (categories.length === 0) {
-        html += `<div class="empty-state" style="padding:1.5rem;"><i class="fas fa-folder"></i><p>Aucune catégorie dans ce cours</p></div>`;
-      } else {
-        html += `<div class="card-grid">`;
-        for (const cat of categories) {
-          let qCount = 0;
-          if (Array.isArray(db[lesson][cat])) {
-            qCount = db[lesson][cat].length;
-          } else if (typeof db[lesson][cat] === 'object') {
-            for (const sub of Object.keys(db[lesson][cat])) {
-              qCount += db[lesson][cat][sub].length;
-            }
-          }
-          html += `
-            <div class="card" onclick="window.selectCategory('${lesson}','${cat}')">
-              <div class="card-title">${cat}</div>
-              <div class="card-sub">${qCount} question(s)</div>
-              <span class="card-badge">${qCount}</span>
-              ${isProg ? `<button class="delete-btn" onclick="event.stopPropagation(); window.deleteCategory('${lesson}','${cat}')"><i class="fas fa-times"></i></button>` : ''}
-            </div>
-          `;
-        }
-        html += `</div>`;
-      }
-
-      html += `
-        <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
-          <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
-        </div>
-      `;
-
-      accueilContent.innerHTML = html;
+    const data = db[lesson]?.[category];
+    
+    if (Array.isArray(data)) {
+      startExam(lesson, category, null);
+      return;
+    }
+    
+    if (typeof data === 'object' && data !== null) {
       navigationStack.push({ type: 'categories', lesson: lesson });
-    }
-
-    window.selectCategory = function(lesson, category) {
-      db = loadDB();
-      currentLesson = lesson;
-      currentCategory = category;
-      currentSubPart = null;
-
-      const data = db[lesson]?.[category];
-      
-      if (Array.isArray(data)) {
-        startExam(lesson, category, null);
-        return;
-      }
-      
-      if (typeof data === 'object' && data !== null) {
-        navigationStack.push({ type: 'categories', lesson: lesson });
-        renderSubParts(lesson, category);
-      } else {
-        startExam(lesson, category, null);
-      }
-    };
-
-    function renderSubParts(lesson, category) {
-      db = loadDB();
-      const subParts = Object.keys(db[lesson]?.[category] || {});
-      const isProg = (currentRole === 'programmeur');
-
-      let html = `
-        <div class="breadcrumb">
-          <span onclick="renderAccueil()"><i class="fas fa-home"></i> Accueil</span>
-          <span class="sep">›</span>
-          <span onclick="renderCategories('${lesson}')">${lesson}</span>
-          <span class="sep">›</span>
-          <span style="color:#0b2b3d;font-weight:600;">${category}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
-          <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-layer-group"></i> Sous-parties</span>
-          <span style="font-size:0.8rem;color:#678c9e;">${subParts.length} sous-partie(s)</span>
-        </div>
-      `;
-
-      if (subParts.length === 0) {
-        html += `<div class="empty-state" style="padding:1.5rem;"><i class="fas fa-layer-group"></i><p>Aucune sous-partie dans cette catégorie</p></div>`;
-      } else {
-        html += `<div class="card-grid">`;
-        for (const sub of subParts) {
-          const qCount = (db[lesson][category][sub] || []).length;
-          html += `
-            <div class="card" onclick="window.startExam('${lesson}','${category}','${sub}')">
-              <div class="card-title">${sub}</div>
-              <div class="card-sub">${qCount} question(s)</div>
-              <span class="card-badge">${qCount}</span>
-              ${isProg ? `<button class="delete-btn" onclick="event.stopPropagation(); window.deleteSubPart('${lesson}','${category}','${sub}')"><i class="fas fa-times"></i></button>` : ''}
-            </div>
-          `;
-        }
-        html += `</div>`;
-      }
-
-      if (isProg) {
-        html += `
-          <div class="add-category-form">
-            <input type="text" id="newSubPartInput" placeholder="Nom de la nouvelle sous-partie" onkeypress="if(event.key==='Enter') addSubPart('${lesson}','${category}')">
-            <button class="btn-primary btn-success" onclick="addSubPart('${lesson}','${category}')"><i class="fas fa-plus"></i> Ajouter une sous-partie</button>
-          </div>
-        `;
-      }
-
-      html += `
-        <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
-          <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
-        </div>
-      `;
-
-      accueilContent.innerHTML = html;
-      navigationStack.push({ type: 'subparts', lesson: lesson, category: category });
-    }
-
-    window.addSubPart = function(lesson, category) {
-      const input = document.getElementById('newSubPartInput');
-      if (!input) return;
-      const subName = input.value.trim();
-      if (!subName) {
-        alert('Veuillez entrer un nom de sous-partie.');
-        return;
-      }
-
-      db = loadDB();
-      if (!db[lesson]) db[lesson] = {};
-      if (!db[lesson][category]) db[lesson][category] = {};
-      if (db[lesson][category][subName]) {
-        alert('Cette sous-partie existe déjà.');
-        return;
-      }
-
-      db[lesson][category][subName] = [];
-      saveDB(db);
-
-      ranking = loadRanking();
-      const key = lesson + '|' + category + '|' + subName;
-      if (!ranking[key]) {
-        ranking[key] = [];
-        saveRanking(ranking);
-      }
-
-      input.value = '';
-      showToast('✅ Sous-partie "' + subName + '" ajoutée avec succès !');
       renderSubParts(lesson, category);
-    };
-
-    window.deleteSubPart = function(lesson, category, subPart) {
-      if (!confirm(`Supprimer la sous-partie "${subPart}" ?`)) return;
-      db = loadDB();
-      if (db[lesson] && db[lesson][category]) {
-        delete db[lesson][category][subPart];
-        if (Object.keys(db[lesson][category]).length === 0) {
-          db[lesson][category] = [];
-        }
-        saveDB(db);
-        renderSubParts(lesson, category);
-      }
-    };
-
-    // LANCEMENT DE L'EXAMEN
-    window.startExam = function(lesson, category, subPart) {
-      db = loadDB();
-      currentLesson = lesson;
-      currentCategory = category;
-      currentSubPart = subPart;
-      currentExamKey = lesson + '|' + category + (subPart ? '|' + subPart : '');
-
-      let rawQuestions = [];
-      if (subPart) {
-        rawQuestions = db[lesson]?.[category]?.[subPart] || [];
-      } else if (Array.isArray(db[lesson]?.[category])) {
-        rawQuestions = db[lesson]?.[category] || [];
-      } else {
-        for (const sub of Object.keys(db[lesson]?.[category] || {})) {
-          rawQuestions = rawQuestions.concat(db[lesson][category][sub] || []);
-        }
-      }
-
-      if (rawQuestions.length === 0) {
-        alert('Cette section ne contient aucune question.');
-        return;
-      }
-
-      questions = rawQuestions.map(q => ({
-        ...q,
-        answered: false,
-        userAnswer: null,
-        isCorrect: false
-      }));
-      currentIndex = 0;
-      selectedOption = null;
-      examCompleted = false;
-
-      examContainer.style.display = 'block';
-      examContainer.classList.add('active');
-      exitExamBtn.style.display = 'inline-flex';
-
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-      renderQuestion(0);
-    };
-
-    // ===== FONCTION POUR ANNULER LA SÉLECTION =====
-    window.clearSelection = function(qIdx) {
-      if (qIdx !== currentIndex) return;
-      // Réinitialiser la sélection
-      selectedOption = null;
-      renderQuestion(qIdx);
-    };
-
-    function renderQuestion(index) {
-      if (examCompleted) {
-        showResultPage();
-        return;
-      }
-
-      if (!questions.length || index < 0 || index >= questions.length) {
-        questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-file-pen"></i><p>Aucune question disponible</p></div>`;
-        return;
-      }
-
-      const q = questions[index];
-      const total = questions.length;
-      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-
-      const isAnswered = q.answered;
-
-      let optionsHtml = '';
-      q.options.forEach((opt, optIdx) => {
-        let classes = 'option-item';
-        let marker = letters[optIdx] || (optIdx + 1);
-
-        if (isAnswered) {
-          classes += ' disabled';
-          if (optIdx === q.correctIndex) {
-            classes += ' correct';
-          } else if (optIdx === q.userAnswer && optIdx !== q.correctIndex) {
-            classes += ' wrong';
-          }
-        } else {
-          if (selectedOption === optIdx) {
-            classes += ' selected';
-          }
-        }
-
-        optionsHtml += `
-          <div class="${classes}" data-index="${optIdx}" onclick="${isAnswered ? '' : `window.selectOption(${index}, ${optIdx})`}">
-            <span class="marker">${marker}</span>
-            <span class="option-text">${opt}</span>
-          </div>
-        `;
-      });
-
-      let confirmHtml = '';
-      if (!isAnswered) {
-        confirmHtml = `
-          <div class="confirm-bar">
-            <button class="btn-primary btn-success" onclick="window.confirmAnswer(${index})" ${selectedOption === null ? 'disabled' : ''}>
-              <i class="fas fa-check"></i> Confirmer la réponse
-            </button>
-            <button class="btn-primary btn-outline" onclick="window.clearSelection(${index})">
-              <i class="fas fa-undo"></i> Annuler
-            </button>
-          </div>
-        `;
-      }
-
-      let navButtons = '';
-      const isLast = (index === total - 1);
-      const isFirst = (index === 0);
-
-      if (!isFirst) {
-        navButtons += `<button class="btn-primary btn-outline" onclick="window.goToQuestion(${index - 1})"><i class="fas fa-arrow-left"></i> Précédent</button>`;
-      } else {
-        navButtons += `<div></div>`;
-      }
-
-      if (isLast) {
-        if (isAnswered) {
-          navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Terminer l'examen</button>`;
-        } else {
-          navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Confirmez d'abord</button>`;
-        }
-      } else {
-        navButtons += `<button class="btn-primary" onclick="window.goToQuestion(${index + 1})"><i class="fas fa-arrow-right"></i> Suivant</button>`;
-      }
-
-      const html = `
-        <div style="background: white; border-radius: 24px; padding: 1.5rem 1.8rem; border: 1px solid #e5edf3;">
-          <div class="breadcrumb" style="margin-bottom:1rem;">
-            <span onclick="exitExam()"><i class="fas fa-home"></i> Accueil</span>
-            <span class="sep">›</span>
-            <span onclick="selectLesson('${currentLesson}')">${currentLesson}</span>
-            <span class="sep">›</span>
-            <span onclick="selectCategory('${currentLesson}','${currentCategory}')">${currentCategory}</span>
-            ${currentSubPart ? `<span class="sep">›</span><span style="color:#0b2b3d;font-weight:600;">${currentSubPart}</span>` : ''}
-            <span style="margin-left:auto;font-size:0.7rem;color:#678c9e;">
-              <i class="fas fa-database"></i> ${questions.filter(q => q.answered).length}/${questions.length}
-            </span>
-          </div>
-          <div class="qcm-question">
-            <span class="badge">Question ${index+1} sur ${total}</span>
-            ${q.question}
-          </div>
-          <div class="options">${optionsHtml}</div>
-          ${confirmHtml}
-          <div class="nav-buttons">
-            ${navButtons}
-            <span class="progress-info"><i class="fas fa-arrows-left-right"></i> ${index+1}/${total}</span>
-          </div>
-        </div>
-      `;
-
-      questionContainer.innerHTML = html;
-      updateScore();
+    } else {
+      startExam(lesson, category, null);
     }
+  };
 
-    window.selectOption = function(qIdx, optIdx) {
-      if (qIdx !== currentIndex) return;
-      const q = questions[qIdx];
-      if (q.answered) return;
-      selectedOption = optIdx;
-      renderQuestion(qIdx);
-    };
+  async function renderSubParts(lesson, category) {
+    showLoading("Chargement des sous-parties...");
+    db = await loadDB();
+    hideLoading();
+    
+    const subParts = Object.keys(db[lesson]?.[category] || {});
+    const isProg = (currentRole === 'programmeur');
 
-    window.confirmAnswer = function(qIdx) {
-      if (qIdx !== currentIndex) return;
-      const q = questions[qIdx];
-      if (q.answered) return;
-      if (selectedOption === null) return;
+    let html = `
+      <div class="breadcrumb">
+        <span onclick="renderAccueil()"><i class="fas fa-home"></i> Accueil</span>
+        <span class="sep">›</span>
+        <span onclick="renderCategories('${lesson}')">${lesson}</span>
+        <span class="sep">›</span>
+        <span style="color:#0b2b3d;font-weight:600;">${category}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-layer-group"></i> Sous-parties</span>
+        <span style="font-size:0.8rem;color:#678c9e;">${subParts.length} sous-partie(s)</span>
+      </div>
+    `;
 
-      q.userAnswer = selectedOption;
-      q.answered = true;
-      q.isCorrect = (selectedOption === q.correctIndex);
-      selectedOption = null;
-
-      renderQuestion(qIdx);
-    };
-
-    window.goToQuestion = function(index) {
-      if (index < 0 || index >= questions.length) return;
-      currentIndex = index;
-      // Réinitialiser selectedOption à null quand on change de question
-      selectedOption = null;
-      renderQuestion(index);
-    };
-
-    window.finishExam = function() {
-      const allAnswered = questions.every(q => q.answered === true);
-      if (!allAnswered) {
-        alert('Veuillez répondre à toutes les questions avant de terminer.');
-        return;
-      }
-
-      examCompleted = true;
-      const correctCount = questions.filter(q => q.isCorrect === true).length;
-      const total = questions.length;
-      const percent = Math.round((correctCount / total) * 100);
-
-      if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
-        ranking = loadRanking();
-        if (!ranking[currentExamKey]) ranking[currentExamKey] = [];
-        const existing = ranking[currentExamKey].find(r => r.pseudo === currentPseudo);
-        if (existing) {
-          if (percent > existing.score) {
-            existing.score = percent;
-            existing.correct = correctCount;
-            existing.total = total;
-            existing.date = new Date().toLocaleString();
-          }
-        } else {
-          ranking[currentExamKey].push({
-            pseudo: currentPseudo,
-            score: percent,
-            correct: correctCount,
-            total: total,
-            date: new Date().toLocaleString()
-          });
-        }
-        saveRanking(ranking);
-      }
-
-      showResultPage();
-    };
-
-    function showResultPage() {
-      const correctCount = questions.filter(q => q.isCorrect === true).length;
-      const total = questions.length;
-      const percent = Math.round((correctCount / total) * 100);
-
-      let grade = '';
-      let emoji = '';
-      if (percent >= 90) { grade = 'Excellent !'; emoji = '⭐'; }
-      else if (percent >= 70) { grade = 'Très bien !'; emoji = '👍'; }
-      else if (percent >= 50) { grade = 'Peut mieux faire'; emoji = '📖'; }
-      else { grade = 'Réessayez'; emoji = '💪'; }
-
-      const html = `
-        <div class="result-page">
-          <h2 style="color:#0b2b3d;margin-bottom:0.5rem;">🎯 Résultat de l'examen</h2>
-          <p style="color:#577b8b;">${currentLesson} › ${currentCategory}${currentSubPart ? ' › ' + currentSubPart : ''}</p>
-          <div class="big-score">
-            <span class="percent">${percent}%</span>
-          </div>
-          <div style="font-size:1.2rem;color:#0b2b3d;">${correctCount} / ${total} bonnes réponses</div>
-          <div class="grade">${emoji} ${grade}</div>
-          <div class="stats">
-            <div class="stat-item correct">
-              <div class="num">${correctCount}</div>
-              <div class="label"><i class="fas fa-check-circle" style="color:#1b8b6d;"></i> Correctes</div>
-            </div>
-            <div class="stat-item wrong">
-              <div class="num">${total - correctCount}</div>
-              <div class="label"><i class="fas fa-times-circle" style="color:#c73b3b;"></i> Incorrectes</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
-            <button class="btn-primary" onclick="window.showDetails()"><i class="fas fa-list"></i> Voir les détails</button>
-            <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
-            ${currentRole === 'etudiant' ? `<button class="btn-primary btn-secondary" onclick="window.goToClassement()"><i class="fas fa-trophy"></i> Voir le classement</button>` : ''}
-          </div>
-        </div>
-      `;
-
-      questionContainer.innerHTML = html;
-      scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
-    }
-
-    window.showDetails = function() {
-      let html = `
-        <div style="background:white;border-radius:24px;padding:1.5rem;border:1px solid #e5edf3;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
-            <h3 style="color:#0b2b3d;"><i class="fas fa-list"></i> Détail des réponses</h3>
-            <button class="btn-primary btn-secondary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
-          </div>
-      `;
-
-      questions.forEach((q, idx) => {
-        const isCorrect = q.isCorrect;
-        const icon = isCorrect ? '✅' : '❌';
-        const color = isCorrect ? '#1b8b6d' : '#c73b3b';
+    if (subParts.length === 0) {
+      html += `<div class="empty-state" style="padding:1.5rem;"><i class="fas fa-layer-group"></i><p>Aucune sous-partie dans cette catégorie</p></div>`;
+    } else {
+      html += `<div class="card-grid">`;
+      for (const sub of subParts) {
+        const qCount = (db[lesson][category][sub] || []).length;
         html += `
-          <div style="padding:1rem;margin-bottom:0.8rem;border-radius:16px;background:${isCorrect ? '#e8f5ef' : '#fce7e7'};border-left:4px solid ${color};">
-            <div style="font-weight:600;font-size:0.9rem;color:#0b2b3d;">${icon} Question ${idx+1}</div>
-            <div style="margin:0.3rem 0;color:#1b3b4b;">${q.question}</div>
-            <div style="font-size:0.9rem;color:#577b8b;">
-              <span style="color:#1b8b6d;">✓ Bonne réponse : ${q.options[q.correctIndex]}</span>
-              ${q.userAnswer !== q.correctIndex ? `<br><span style="color:#c73b3b;">✗ Votre réponse : ${q.options[q.userAnswer]}</span>` : ''}
-            </div>
+          <div class="card" onclick="window.startExam('${lesson}','${category}','${sub}')">
+            <div class="card-title">${sub}</div>
+            <div class="card-sub">${qCount} question(s)</div>
+            <span class="card-badge">${qCount}</span>
+            ${isProg ? `<button class="delete-btn" onclick="event.stopPropagation(); window.deleteSubPart('${lesson}','${category}','${sub}')"><i class="fas fa-times"></i></button>` : ''}
           </div>
         `;
-      });
+      }
+      html += `</div>`;
+    }
 
+    if (isProg) {
       html += `
-          <div style="margin-top:1rem;display:flex;gap:1rem;flex-wrap:wrap;">
-            <button class="btn-primary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
-            <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
-          </div>
+        <div class="add-category-form">
+          <input type="text" id="newSubPartInput" placeholder="Nom de la nouvelle sous-partie" onkeypress="if(event.key==='Enter') addSubPart('${lesson}','${category}')">
+          <button class="btn-primary btn-success" onclick="addSubPart('${lesson}','${category}')"><i class="fas fa-plus"></i> Ajouter une sous-partie</button>
         </div>
       `;
-
-      questionContainer.innerHTML = html;
-    };
-
-    window.goToClassement = function() {
-      document.querySelector('[data-tab="tabClassement"]').click();
-      renderClassement();
-      navigationStack.push({ type: 'classement' });
-    };
-
-    function renderClassement() {
-      ranking = loadRanking();
-      const allKeys = Object.keys(ranking);
-      
-      if (allKeys.length === 0) {
-        classementContent.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-trophy"></i>
-            <p style="font-weight:500;">Aucun classement disponible</p>
-            <p style="font-size:0.9rem;">Les résultats apparaîtront après les premiers examens.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const dbData = loadDB();
-      const validKeys = allKeys.filter(key => {
-        const parts = key.split('|');
-        if (parts.length === 2) {
-          const [lesson, cat] = parts;
-          return dbData[lesson] && dbData[lesson][cat] && (Array.isArray(dbData[lesson][cat]) || Object.keys(dbData[lesson][cat]).length > 0);
-        } else if (parts.length === 3) {
-          const [lesson, cat, sub] = parts;
-          return dbData[lesson] && dbData[lesson][cat] && dbData[lesson][cat][sub];
-        }
-        return false;
-      });
-
-      if (validKeys.length === 0) {
-        classementContent.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-trophy"></i>
-            <p style="font-weight:500;">Aucun classement disponible</p>
-          </div>
-        `;
-        return;
-      }
-
-      let html = `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
-          <div style="font-weight:600;color:#0b2b3d;"><i class="fas fa-trophy" style="color:#f5b342;"></i> Classement des examens</div>
-          <button class="refresh-btn" onclick="renderClassement()" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
-        </div>
-        <div style="margin-bottom:1rem;">
-          <label style="font-weight:600;color:#0b2b3d;"><i class="fas fa-filter"></i> Choisir un examen :</label>
-          <select id="rankingSelector" style="padding:0.6rem 1.2rem;border-radius:30px;border:1px solid #d9e2e9;font-size:1rem;margin-left:0.5rem;width:auto;min-width:200px;" onchange="window.displayRanking()">
-      `;
-
-      validKeys.forEach(key => {
-        const parts = key.split('|');
-        let label = parts[0] + ' › ' + parts[1];
-        if (parts.length === 3) label += ' › ' + parts[2];
-        const selected = (key === currentExamKey) ? 'selected' : '';
-        html += `<option value="${key}" ${selected}>${label}</option>`;
-      });
-
-      html += `</select>
-        </div>
-        <div id="rankingDisplay"></div>
-      `;
-
-      classementContent.innerHTML = html;
-      displayRanking();
     }
 
-    window.displayRanking = function() {
-      ranking = loadRanking();
-      const selector = document.getElementById('rankingSelector');
-      if (!selector) return;
-      const key = selector.value;
-      const parts = key.split('|');
-      const scores = ranking[key] || [];
+    html += `
+      <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
+      </div>
+    `;
 
-      const display = document.getElementById('rankingDisplay');
-      if (scores.length === 0) {
-        display.innerHTML = `
-          <div class="empty-state" style="padding:1.5rem;">
-            <i class="fas fa-trophy"></i>
-            <p>Aucun résultat pour cet examen</p>
-          </div>
-        `;
-        return;
-      }
+    accueilContent.innerHTML = html;
+    navigationStack.push({ type: 'subparts', lesson: lesson, category: category });
+  }
 
-      const sorted = [...scores].sort((a, b) => b.score - a.score);
-
-      let label = parts[0] + ' › ' + parts[1];
-      if (parts.length === 3) label += ' › ' + parts[2];
-
-      let html = `
-        <div style="font-weight:600;color:#0b2b3d;margin-bottom:0.5rem;">
-          <i class="fas fa-trophy" style="color:#f5b342;"></i> Classement - ${label}
-          <span style="font-size:0.8rem;color:#678c9e;margin-left:0.5rem;">(${scores.length} participant(s))</span>
-        </div>
-        <table class="ranking-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Étudiant</th>
-              <th style="text-align:center;">Score</th>
-              <th style="text-align:center;">Réponses</th>
-              <th style="text-align:center;">Date</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-
-      sorted.forEach((entry, idx) => {
-        const isFirst = idx === 0;
-        const isCurrent = entry.pseudo === currentPseudo;
-        html += `
-          <tr class="${isFirst ? 'first' : ''}" style="${isCurrent ? 'background:#e8f5ef;' : ''}">
-            <td class="rank-num">
-              ${isFirst ? '<span class="rank-star">⭐</span>' : (idx + 1)}
-            </td>
-            <td>${entry.pseudo} ${isCurrent ? '<span style="font-size:0.7rem;background:#2a7f6e;color:white;padding:0.1rem 0.5rem;border-radius:30px;">Vous</span>' : ''}</td>
-            <td class="rank-score" style="text-align:center;">${entry.score}%</td>
-            <td style="text-align:center;">${entry.correct}/${entry.total}</td>
-            <td style="text-align:center;font-size:0.8rem;color:#678c9e;">${entry.date || ''}</td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody></table>`;
-      display.innerHTML = html;
-    };
-
-    window.deleteLesson = function(lesson) {
-      if (!confirm(`Supprimer le cours "${lesson}" et toutes ses catégories ?`)) return;
-      db = loadDB();
-      delete db[lesson];
-      saveDB(db);
-      renderAccueil();
-    };
-
-    window.deleteCategory = function(lesson, category) {
-      if (!confirm(`Supprimer la catégorie "${category}" du cours "${lesson}" ?`)) return;
-      db = loadDB();
-      if (db[lesson]) {
-        delete db[lesson][category];
-        if (Object.keys(db[lesson]).length === 0) {
-          delete db[lesson];
-        }
-        saveDB(db);
-        renderCategories(lesson);
-      }
-    };
-
-    window.exitExam = function() {
-      examCompleted = false;
-      questions = [];
-      currentIndex = 0;
-      selectedOption = null;
-      questionContainer.innerHTML = '';
-      examContainer.style.display = 'none';
-      examContainer.classList.remove('active');
-      exitExamBtn.style.display = 'none';
-      scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
-      document.querySelector('[data-tab="tabAccueil"]').click();
-      renderAccueil();
-    };
-
-    function updateScore() {
-      const answered = questions.filter(q => q.answered === true);
-      const correct = answered.filter(q => q.isCorrect === true).length;
-      const total = questions.length;
-      if (answered.length === 0) {
-        scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
-        return;
-      }
-      scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> ${correct}/${answered.length} correctes (sur ${total})`;
+  window.addSubPart = async function(lesson, category) {
+    const input = document.getElementById('newSubPartInput');
+    if (!input) return;
+    const subName = input.value.trim();
+    if (!subName) {
+      alert('Veuillez entrer un nom de sous-partie.');
+      return;
     }
 
-    function parseQuestionsText(text) {
-      const lines = text.split('\n').filter(line => line.trim().length > 0);
-      const parsed = [];
-
-      for (const line of lines) {
-        let parts = line.split(/\s*\|\s*/).map(p => p.trim());
-        if (parts.length < 2) continue;
-
-        const question = parts[0];
-        if (question.length === 0) continue;
-
-        const options = [];
-        let correctIndex = -1;
-
-        for (let i = 1; i < parts.length; i++) {
-          let opt = parts[i];
-          let isCorrect = false;
-          if (opt.startsWith('*')) {
-            isCorrect = true;
-            opt = opt.substring(1).trim();
-          }
-          options.push(opt);
-          if (isCorrect) {
-            correctIndex = options.length - 1;
-          }
-        }
-
-        if (options.length >= 2 && correctIndex !== -1) {
-          parsed.push({ question, options, correctIndex });
-        }
-      }
-      return parsed;
+    showLoading("Ajout de la sous-partie...");
+    db = await loadDB();
+    if (!db[lesson]) db[lesson] = {};
+    if (!db[lesson][category]) db[lesson][category] = {};
+    if (db[lesson][category][subName]) {
+      alert('Cette sous-partie existe déjà.');
+      hideLoading();
+      return;
     }
 
-    function saveNewExam() {
-      const lesson = newLessonName.value.trim();
-      const category = newCategoryName.value.trim();
-      const subPart = newSubPartName.value.trim();
-      const text = newQuestionsText.value.trim();
+    db[lesson][category][subName] = [];
+    await saveDB(db);
 
-      if (!lesson) { alert('Veuillez entrer un nom de cours.'); return; }
-      if (!category) { alert('Veuillez entrer un nom de catégorie.'); return; }
-      if (!text) { alert('Veuillez saisir des questions.'); return; }
+    ranking = await loadRanking();
+    const key = lesson + '|' + category + '|' + subName;
+    if (!ranking[key]) {
+      ranking[key] = [];
+      await saveRanking(ranking);
+    }
 
-      const parsedQuestions = parseQuestionsText(text);
-      if (parsedQuestions.length === 0) {
-        alert('Aucune question valide trouvée. Vérifiez le format.');
-        return;
+    input.value = '';
+    hideLoading();
+    showToast('✅ Sous-partie "' + subName + '" ajoutée avec succès !');
+    renderSubParts(lesson, category);
+  };
+
+  window.deleteSubPart = async function(lesson, category, subPart) {
+    if (!confirm(`Supprimer la sous-partie "${subPart}" ?`)) return;
+    showLoading("Suppression...");
+    db = await loadDB();
+    if (db[lesson] && db[lesson][category]) {
+      delete db[lesson][category][subPart];
+      if (Object.keys(db[lesson][category]).length === 0) {
+        db[lesson][category] = [];
       }
+      await saveDB(db);
+      hideLoading();
+      showToast('✅ Sous-partie supprimée');
+      renderSubParts(lesson, category);
+    } else {
+      hideLoading();
+    }
+  };
 
-      db = loadDB();
-      if (!db[lesson]) db[lesson] = {};
+  // LANCEMENT DE L'EXAMEN
+  window.startExam = function(lesson, category, subPart) {
+    currentLesson = lesson;
+    currentCategory = category;
+    currentSubPart = subPart;
+    currentExamKey = lesson + '|' + category + (subPart ? '|' + subPart : '');
 
-      let key;
-      if (subPart) {
-        if (!db[lesson][category]) db[lesson][category] = {};
-        if (!db[lesson][category][subPart]) db[lesson][category][subPart] = [];
-        db[lesson][category][subPart] = db[lesson][category][subPart].concat(parsedQuestions);
-        key = lesson + '|' + category + '|' + subPart;
+    let rawQuestions = [];
+    if (subPart) {
+      rawQuestions = db[lesson]?.[category]?.[subPart] || [];
+    } else if (Array.isArray(db[lesson]?.[category])) {
+      rawQuestions = db[lesson]?.[category] || [];
+    } else {
+      for (const sub of Object.keys(db[lesson]?.[category] || {})) {
+        rawQuestions = rawQuestions.concat(db[lesson][category][sub] || []);
+      }
+    }
+
+    if (rawQuestions.length === 0) {
+      alert('Cette section ne contient aucune question.');
+      return;
+    }
+
+    questions = rawQuestions.map(q => ({
+      ...q,
+      answered: false,
+      userAnswer: null,
+      isCorrect: false
+    }));
+    currentIndex = 0;
+    selectedOption = null;
+    examCompleted = false;
+
+    examContainer.style.display = 'block';
+    examContainer.classList.add('active');
+    exitExamBtn.style.display = 'inline-flex';
+
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    renderQuestion(0);
+  };
+
+  window.clearSelection = function(qIdx) {
+    if (qIdx !== currentIndex) return;
+    selectedOption = null;
+    renderQuestion(qIdx);
+  };
+
+  function renderQuestion(index) {
+    if (examCompleted) {
+      showResultPage();
+      return;
+    }
+
+    if (!questions.length || index < 0 || index >= questions.length) {
+      questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-file-pen"></i><p>Aucune question disponible</p></div>`;
+      return;
+    }
+
+    const q = questions[index];
+    const total = questions.length;
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    const isAnswered = q.answered;
+
+    let optionsHtml = '';
+    q.options.forEach((opt, optIdx) => {
+      let classes = 'option-item';
+      let marker = letters[optIdx] || (optIdx + 1);
+
+      if (isAnswered) {
+        classes += ' disabled';
+        if (optIdx === q.correctIndex) {
+          classes += ' correct';
+        } else if (optIdx === q.userAnswer && optIdx !== q.correctIndex) {
+          classes += ' wrong';
+        }
       } else {
-        if (typeof db[lesson][category] === 'object' && !Array.isArray(db[lesson][category])) {
-          if (!db[lesson][category]['Général']) db[lesson][category]['Général'] = [];
-          db[lesson][category]['Général'] = db[lesson][category]['Général'].concat(parsedQuestions);
-          key = lesson + '|' + category + '|Général';
-        } else {
-          if (!db[lesson][category]) db[lesson][category] = [];
-          db[lesson][category] = db[lesson][category].concat(parsedQuestions);
-          key = lesson + '|' + category;
+        if (selectedOption === optIdx) {
+          classes += ' selected';
         }
       }
-      saveDB(db);
 
-      ranking = loadRanking();
-      if (!ranking[key]) {
-        ranking[key] = [];
-        saveRanking(ranking);
-      }
-
-      alert(`✅ Examen enregistré !\nCours: ${lesson}\nCatégorie: ${category}${subPart ? '\nSous-catégorie: ' + subPart : ''}\nQuestions: ${parsedQuestions.length}\n\nL'examen est maintenant disponible pour les étudiants.`);
-
-      newLessonName.value = '';
-      newCategoryName.value = '';
-      newSubPartName.value = '';
-      newQuestionsText.value = '';
-
-      document.querySelector('[data-tab="tabAccueil"]').click();
-      renderAccueil();
-    }
-
-    function clearForm() {
-      newLessonName.value = '';
-      newCategoryName.value = '';
-      newSubPartName.value = '';
-      newQuestionsText.value = '';
-    }
-
-    saveExamBtn.addEventListener('click', saveNewExam);
-    clearFormBtn.addEventListener('click', clearForm);
-
-    function showToast(message) {
-      const toast = document.createElement('div');
-      toast.style.cssText = `
-        position: fixed; bottom: 20px; right: 20px; background: #1e4f5e; color: white;
-        padding: 1rem 2rem; border-radius: 30px; font-weight: 600;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 9999;
-        animation: fadeIn 0.3s ease;
+      optionsHtml += `
+        <div class="${classes}" data-index="${optIdx}" onclick="${isAnswered ? '' : `window.selectOption(${index}, ${optIdx})`}">
+          <span class="marker">${marker}</span>
+          <span class="option-text">${opt}</span>
+        </div>
       `;
-      toast.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
-      document.body.appendChild(toast);
-      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 2000);
-    }
-
-    window.refreshAllData = function() {
-      db = loadDB();
-      ranking = loadRanking();
-      
-      const activeTab = document.querySelector('.tab-content.active');
-      if (activeTab) {
-        if (activeTab.id === 'tabAccueil') renderAccueil();
-        else if (activeTab.id === 'tabClassement') renderClassement();
-      }
-      
-      showToast('Données synchronisées avec succès !');
-    };
-
-    window.addEventListener('load', function() {
-      db = loadDB();
-      ranking = loadRanking();
-      
-      if (Object.keys(db).length === 0) {
-        db = {
-          "Physique - Ondes": {
-            "Chapitre 1": [
-              { question: "Quelle est la caractéristique essentielle d'une onde électromagnétique ?", options: ["Elle est constituée uniquement d'un champ magnétique", "Elle comporte un champ électrique et un champ magnétique oscillant à la même fréquence", "Elle est constituée uniquement d'un champ électrique", "Elle ne se propage que dans le vide"], correctIndex: 1 },
-              { question: "Comment sont orientés le champ électrique et le champ magnétique d'une onde électromagnétique ?", options: ["Ils sont parallèles", "Ils sont opposés", "Ils sont perpendiculaires l'un à l'autre", "Ils sont confondus"], correctIndex: 2 },
-              { question: "Quelle est la vitesse de propagation d'une onde électromagnétique dans le vide ?", options: ["3 × 10⁶ m.s⁻¹", "3 × 10⁷ m.s⁻¹", "3 × 10⁸ m.s⁻¹", "3 × 10⁹ m.s⁻¹"], correctIndex: 2 }
-            ],
-            "Chapitre 2": {
-              "Partie 1": [
-                { question: "Que représente la longueur d'onde (λ) ?", options: ["Le nombre de cycles par seconde", "La longueur d'un cycle de l'onde", "Le temps nécessaire pour effectuer un cycle", "La vitesse de propagation de l'onde"], correctIndex: 1 }
-              ],
-              "Partie 2": [
-                { question: "Comment est mesurée la longueur d'onde ?", options: ["En Hertz", "En seconde", "En mètre ou en l'un de ses sous-multiples", "En joule"], correctIndex: 2 }
-              ]
-            }
-          },
-          "Histoire": {
-            "Révision": [
-              { question: "En quelle année a eu lieu la Révolution française ?", options: ["1776", "1789", "1799", "1804"], correctIndex: 1 },
-              { question: "Qui a écrit 'Les Misérables' ?", options: ["Victor Hugo", "Émile Zola", "Gustave Flaubert", "Alexandre Dumas"], correctIndex: 0 }
-            ]
-          }
-        };
-        saveDB(db);
-        
-        ranking = {
-          "Physique - Ondes|Chapitre 1": [],
-          "Physique - Ondes|Chapitre 2|Partie 1": [],
-          "Physique - Ondes|Chapitre 2|Partie 2": [],
-          "Histoire|Révision": []
-        };
-        saveRanking(ranking);
-      }
-
-      showPage('pageRole');
     });
 
-  })();
+    let confirmHtml = '';
+    if (!isAnswered) {
+      confirmHtml = `
+        <div class="confirm-bar">
+          <button class="btn-primary btn-success" onclick="window.confirmAnswer(${index})" ${selectedOption === null ? 'disabled' : ''}>
+            <i class="fas fa-check"></i> Confirmer la réponse
+          </button>
+          <button class="btn-primary btn-outline" onclick="window.clearSelection(${index})">
+            <i class="fas fa-undo"></i> Annuler
+          </button>
+        </div>
+      `;
+    }
+
+    let navButtons = '';
+    const isLast = (index === total - 1);
+    const isFirst = (index === 0);
+
+    if (!isFirst) {
+      navButtons += `<button class="btn-primary btn-outline" onclick="window.goToQuestion(${index - 1})"><i class="fas fa-arrow-left"></i> Précédent</button>`;
+    } else {
+      navButtons += `<div></div>`;
+    }
+
+    if (isLast) {
+      if (isAnswered) {
+        navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Terminer l'examen</button>`;
+      } else {
+        navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Confirmez d'abord</button>`;
+      }
+    } else {
+      navButtons += `<button class="btn-primary" onclick="window.goToQuestion(${index + 1})"><i class="fas fa-arrow-right"></i> Suivant</button>`;
+    }
+
+    const html = `
+      <div style="background: white; border-radius: 24px; padding: 1.5rem 1.8rem; border: 1px solid #e5edf3;">
+        <div class="breadcrumb" style="margin-bottom:1rem;">
+          <span onclick="exitExam()"><i class="fas fa-home"></i> Accueil</span>
+          <span class="sep">›</span>
+          <span onclick="selectLesson('${currentLesson}')">${currentLesson}</span>
+          <span class="sep">›</span>
+          <span onclick="selectCategory('${currentLesson}','${currentCategory}')">${currentCategory}</span>
+          ${currentSubPart ? `<span class="sep">›</span><span style="color:#0b2b3d;font-weight:600;">${currentSubPart}</span>` : ''}
+          <span style="margin-left:auto;font-size:0.7rem;color:#678c9e;">
+            <i class="fas fa-database"></i> ${questions.filter(q => q.answered).length}/${questions.length}
+          </span>
+        </div>
+        <div class="qcm-question">
+          <span class="badge">Question ${index+1} sur ${total}</span>
+          ${q.question}
+        </div>
+        <div class="options">${optionsHtml}</div>
+        ${confirmHtml}
+        <div class="nav-buttons">
+          ${navButtons}
+          <span class="progress-info"><i class="fas fa-arrows-left-right"></i> ${index+1}/${total}</span>
+        </div>
+      </div>
+    `;
+
+    questionContainer.innerHTML = html;
+    updateScore();
+  }
+
+  window.selectOption = function(qIdx, optIdx) {
+    if (qIdx !== currentIndex) return;
+    const q = questions[qIdx];
+    if (q.answered) return;
+    selectedOption = optIdx;
+    renderQuestion(qIdx);
+  };
+
+  window.confirmAnswer = function(qIdx) {
+    if (qIdx !== currentIndex) return;
+    const q = questions[qIdx];
+    if (q.answered) return;
+    if (selectedOption === null) return;
+
+    q.userAnswer = selectedOption;
+    q.answered = true;
+    q.isCorrect = (selectedOption === q.correctIndex);
+    selectedOption = null;
+
+    renderQuestion(qIdx);
+  };
+
+  window.goToQuestion = function(index) {
+    if (index < 0 || index >= questions.length) return;
+    currentIndex = index;
+    selectedOption = null;
+    renderQuestion(index);
+  };
+
+  window.finishExam = async function() {
+    const allAnswered = questions.every(q => q.answered === true);
+    if (!allAnswered) {
+      alert('Veuillez répondre à toutes les questions avant de terminer.');
+      return;
+    }
+
+    examCompleted = true;
+    const correctCount = questions.filter(q => q.isCorrect === true).length;
+    const total = questions.length;
+    const percent = Math.round((correctCount / total) * 100);
+
+    if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
+      showLoading("Sauvegarde du résultat...");
+      ranking = await loadRanking();
+      if (!ranking[currentExamKey]) ranking[currentExamKey] = [];
+      const existing = ranking[currentExamKey].find(r => r.pseudo === currentPseudo);
+      if (existing) {
+        if (percent > existing.score) {
+          existing.score = percent;
+          existing.correct = correctCount;
+          existing.total = total;
+          existing.date = new Date().toLocaleString();
+        }
+      } else {
+        ranking[currentExamKey].push({
+          pseudo: currentPseudo,
+          score: percent,
+          correct: correctCount,
+          total: total,
+          date: new Date().toLocaleString()
+        });
+      }
+      await saveRanking(ranking);
+      hideLoading();
+      showToast('📊 Résultat sauvegardé !');
+    }
+
+    showResultPage();
+  };
+
+  function showResultPage() {
+    const correctCount = questions.filter(q => q.isCorrect === true).length;
+    const total = questions.length;
+    const percent = Math.round((correctCount / total) * 100);
+
+    let grade = '';
+    let emoji = '';
+    if (percent >= 90) { grade = 'Excellent !'; emoji = '⭐'; }
+    else if (percent >= 70) { grade = 'Très bien !'; emoji = '👍'; }
+    else if (percent >= 50) { grade = 'Peut mieux faire'; emoji = '📖'; }
+    else { grade = 'Réessayez'; emoji = '💪'; }
+
+    const html = `
+      <div class="result-page">
+        <h2 style="color:#0b2b3d;margin-bottom:0.5rem;">🎯 Résultat de l'examen</h2>
+        <p style="color:#577b8b;">${currentLesson} › ${currentCategory}${currentSubPart ? ' › ' + currentSubPart : ''}</p>
+        <div class="big-score">
+          <span class="percent">${percent}%</span>
+        </div>
+        <div style="font-size:1.2rem;color:#0b2b3d;">${correctCount} / ${total} bonnes réponses</div>
+        <div class="grade">${emoji} ${grade}</div>
+        <div class="stats">
+          <div class="stat-item correct">
+            <div class="num">${correctCount}</div>
+            <div class="label"><i class="fas fa-check-circle" style="color:#1b8b6d;"></i> Correctes</div>
+          </div>
+          <div class="stat-item wrong">
+            <div class="num">${total - correctCount}</div>
+            <div class="label"><i class="fas fa-times-circle" style="color:#c73b3b;"></i> Incorrectes</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+          <button class="btn-primary" onclick="window.showDetails()"><i class="fas fa-list"></i> Voir les détails</button>
+          <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
+          ${currentRole === 'etudiant' ? `<button class="btn-primary btn-secondary" onclick="window.goToClassement()"><i class="fas fa-trophy"></i> Voir le classement</button>` : ''}
+        </div>
+      </div>
+    `;
+
+    questionContainer.innerHTML = html;
+    scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
+  }
+
+  window.showDetails = function() {
+    let html = `
+      <div style="background:white;border-radius:24px;padding:1.5rem;border:1px solid #e5edf3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+          <h3 style="color:#0b2b3d;"><i class="fas fa-list"></i> Détail des réponses</h3>
+          <button class="btn-primary btn-secondary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
+        </div>
+    `;
+
+    questions.forEach((q, idx) => {
+      const isCorrect = q.isCorrect;
+      const icon = isCorrect ? '✅' : '❌';
+      const color = isCorrect ? '#1b8b6d' : '#c73b3b';
+      html += `
+        <div style="padding:1rem;margin-bottom:0.8rem;border-radius:16px;background:${isCorrect ? '#e8f5ef' : '#fce7e7'};border-left:4px solid ${color};">
+          <div style="font-weight:600;font-size:0.9rem;color:#0b2b3d;">${icon} Question ${idx+1}</div>
+          <div style="margin:0.3rem 0;color:#1b3b4b;">${q.question}</div>
+          <div style="font-size:0.9rem;color:#577b8b;">
+            <span style="color:#1b8b6d;">✓ Bonne réponse : ${q.options[q.correctIndex]}</span>
+            ${q.userAnswer !== q.correctIndex ? `<br><span style="color:#c73b3b;">✗ Votre réponse : ${q.options[q.userAnswer]}</span>` : ''}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+        <div style="margin-top:1rem;display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
+          <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
+        </div>
+      </div>
+    `;
+
+    questionContainer.innerHTML = html;
+  };
+
+  window.goToClassement = function() {
+    document.querySelector('[data-tab="tabClassement"]').click();
+    renderClassement();
+    navigationStack.push({ type: 'classement' });
+  };
+
+  async function renderClassement() {
+    showLoading("Chargement du classement...");
+    ranking = await loadRanking();
+    hideLoading();
+    
+    const allKeys = Object.keys(ranking);
+    
+    if (allKeys.length === 0) {
+      classementContent.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-trophy"></i>
+          <p style="font-weight:500;">Aucun classement disponible</p>
+          <p style="font-size:0.9rem;">Les résultats apparaîtront après les premiers examens.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const dbData = await loadDB();
+    const validKeys = allKeys.filter(key => {
+      const parts = key.split('|');
+      if (parts.length === 2) {
+        const [lesson, cat] = parts;
+        return dbData[lesson] && dbData[lesson][cat] && (Array.isArray(dbData[lesson][cat]) || Object.keys(dbData[lesson][cat]).length > 0);
+      } else if (parts.length === 3) {
+        const [lesson, cat, sub] = parts;
+        return dbData[lesson] && dbData[lesson][cat] && dbData[lesson][cat][sub];
+      }
+      return false;
+    });
+
+    if (validKeys.length === 0) {
+      classementContent.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-trophy"></i>
+          <p style="font-weight:500;">Aucun classement disponible</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
+        <div style="font-weight:600;color:#0b2b3d;"><i class="fas fa-trophy" style="color:#f5b342;"></i> Classement des examens</div>
+        <button class="refresh-btn" onclick="renderClassement()" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label style="font-weight:600;color:#0b2b3d;"><i class="fas fa-filter"></i> Choisir un examen :</label>
+        <select id="rankingSelector" style="padding:0.6rem 1.2rem;border-radius:30px;border:1px solid #d9e2e9;font-size:1rem;margin-left:0.5rem;width:auto;min-width:200px;" onchange="window.displayRanking()">
+    `;
+
+    validKeys.forEach(key => {
+      const parts = key.split('|');
+      let label = parts[0] + ' › ' + parts[1];
+      if (parts.length === 3) label += ' › ' + parts[2];
+      const selected = (key === currentExamKey) ? 'selected' : '';
+      html += `<option value="${key}" ${selected}>${label}</option>`;
+    });
+
+    html += `</select>
+      </div>
+      <div id="rankingDisplay"></div>
+    `;
+
+    classementContent.innerHTML = html;
+    displayRanking();
+  }
+
+  window.displayRanking = function() {
+    const selector = document.getElementById('rankingSelector');
+    if (!selector) return;
+    const key = selector.value;
+    const parts = key.split('|');
+    const scores = ranking[key] || [];
+
+    const display = document.getElementById('rankingDisplay');
+    if (scores.length === 0) {
+      display.innerHTML = `
+        <div class="empty-state" style="padding:1.5rem;">
+          <i class="fas fa-trophy"></i>
+          <p>Aucun résultat pour cet examen</p>
+        </div>
+      `;
+      return;
+    }
+
+    const sorted = [...scores].sort((a, b) => b.score - a.score);
+
+    let label = parts[0] + ' › ' + parts[1];
+    if (parts.length === 3) label += ' › ' + parts[2];
+
+    let html = `
+      <div style="font-weight:600;color:#0b2b3d;margin-bottom:0.5rem;">
+        <i class="fas fa-trophy" style="color:#f5b342;"></i> Classement - ${label}
+        <span style="font-size:0.8rem;color:#678c9e;margin-left:0.5rem;">(${scores.length} participant(s))</span>
+      </div>
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Étudiant</th>
+            <th style="text-align:center;">Score</th>
+            <th style="text-align:center;">Réponses</th>
+            <th style="text-align:center;">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    sorted.forEach((entry, idx) => {
+      const isFirst = idx === 0;
+      const isCurrent = entry.pseudo === currentPseudo;
+      html += `
+        <tr class="${isFirst ? 'first' : ''}" style="${isCurrent ? 'background:#e8f5ef;' : ''}">
+          <td class="rank-num">
+            ${isFirst ? '<span class="rank-star">⭐</span>' : (idx + 1)}
+          </td>
+          <td>${entry.pseudo} ${isCurrent ? '<span style="font-size:0.7rem;background:#2a7f6e;color:white;padding:0.1rem 0.5rem;border-radius:30px;">Vous</span>' : ''}</td>
+          <td class="rank-score" style="text-align:center;">${entry.score}%</td>
+          <td style="text-align:center;">${entry.correct}/${entry.total}</td>
+          <td style="text-align:center;font-size:0.8rem;color:#678c9e;">${entry.date || ''}</td>
+        </tr>
+      `;
+    });
+
+    html += `</tbody></table>`;
+    display.innerHTML = html;
+  };
+
+  window.deleteLesson = async function(lesson) {
+    if (!confirm(`Supprimer le cours "${lesson}" et toutes ses catégories ?`)) return;
+    showLoading("Suppression...");
+    db = await loadDB();
+    delete db[lesson];
+    await saveDB(db);
+    hideLoading();
+    showToast('✅ Cours supprimé');
+    renderAccueil();
+  };
+
+  window.deleteCategory = async function(lesson, category) {
+    if (!confirm(`Supprimer la catégorie "${category}" du cours "${lesson}" ?`)) return;
+    showLoading("Suppression...");
+    db = await loadDB();
+    if (db[lesson]) {
+      delete db[lesson][category];
+      if (Object.keys(db[lesson]).length === 0) {
+        delete db[lesson];
+      }
+      await saveDB(db);
+      hideLoading();
+      showToast('✅ Catégorie supprimée');
+      renderCategories(lesson);
+    } else {
+      hideLoading();
+    }
+  };
+
+  window.exitExam = function() {
+    examCompleted = false;
+    questions = [];
+    currentIndex = 0;
+    selectedOption = null;
+    questionContainer.innerHTML = '';
+    examContainer.style.display = 'none';
+    examContainer.classList.remove('active');
+    exitExamBtn.style.display = 'none';
+    scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+    document.querySelector('[data-tab="tabAccueil"]').click();
+    renderAccueil();
+  };
+
+  function updateScore() {
+    const answered = questions.filter(q => q.answered === true);
+    const correct = answered.filter(q => q.isCorrect === true).length;
+    const total = questions.length;
+    if (answered.length === 0) {
+      scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
+      return;
+    }
+    scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> ${correct}/${answered.length} correctes (sur ${total})`;
+  }
+
+  function parseQuestionsText(text) {
+    const lines = text.split('\n').filter(line => line.trim().length > 0);
+    const parsed = [];
+
+    for (const line of lines) {
+      let parts = line.split(/\s*\|\s*/).map(p => p.trim());
+      if (parts.length < 2) continue;
+
+      const question = parts[0];
+      if (question.length === 0) continue;
+
+      const options = [];
+      let correctIndex = -1;
+
+      for (let i = 1; i < parts.length; i++) {
+        let opt = parts[i];
+        let isCorrect = false;
+        if (opt.startsWith('*')) {
+          isCorrect = true;
+          opt = opt.substring(1).trim();
+        }
+        options.push(opt);
+        if (isCorrect) {
+          correctIndex = options.length - 1;
+        }
+      }
+
+      if (options.length >= 2 && correctIndex !== -1) {
+        parsed.push({ question, options, correctIndex });
+      }
+    }
+    return parsed;
+  }
+
+  async function saveNewExam() {
+    const lesson = newLessonName.value.trim();
+    const category = newCategoryName.value.trim();
+    const subPart = newSubPartName.value.trim();
+    const text = newQuestionsText.value.trim();
+
+    if (!lesson) { alert('Veuillez entrer un nom de cours.'); return; }
+    if (!category) { alert('Veuillez entrer un nom de catégorie.'); return; }
+    if (!text) { alert('Veuillez saisir des questions.'); return; }
+
+    const parsedQuestions = parseQuestionsText(text);
+    if (parsedQuestions.length === 0) {
+      alert('Aucune question valide trouvée. Vérifiez le format.');
+      return;
+    }
+
+    showLoading("Enregistrement de l'examen...");
+    db = await loadDB();
+    if (!db[lesson]) db[lesson] = {};
+
+    let key;
+    if (subPart) {
+      if (!db[lesson][category]) db[lesson][category] = {};
+      if (!db[lesson][category][subPart]) db[lesson][category][subPart] = [];
+      db[lesson][category][subPart] = db[lesson][category][subPart].concat(parsedQuestions);
+      key = lesson + '|' + category + '|' + subPart;
+    } else {
+      if (typeof db[lesson][category] === 'object' && !Array.isArray(db[lesson][category])) {
+        if (!db[lesson][category]['Général']) db[lesson][category]['Général'] = [];
+        db[lesson][category]['Général'] = db[lesson][category]['Général'].concat(parsedQuestions);
+        key = lesson + '|' + category + '|Général';
+      } else {
+        if (!db[lesson][category]) db[lesson][category] = [];
+        db[lesson][category] = db[lesson][category].concat(parsedQuestions);
+        key = lesson + '|' + category;
+      }
+    }
+    await saveDB(db);
+
+    ranking = await loadRanking();
+    if (!ranking[key]) {
+      ranking[key] = [];
+      await saveRanking(ranking);
+    }
+
+    hideLoading();
+    alert(`✅ Examen enregistré !\nCours: ${lesson}\nCatégorie: ${category}${subPart ? '\nSous-catégorie: ' + subPart : ''}\nQuestions: ${parsedQuestions.length}\n\nL'examen est maintenant disponible pour les étudiants.`);
+
+    newLessonName.value = '';
+    newCategoryName.value = '';
+    newSubPartName.value = '';
+    newQuestionsText.value = '';
+
+    document.querySelector('[data-tab="tabAccueil"]').click();
+    renderAccueil();
+  }
+
+  function clearForm() {
+    newLessonName.value = '';
+    newCategoryName.value = '';
+    newSubPartName.value = '';
+    newQuestionsText.value = '';
+  }
+
+  saveExamBtn.addEventListener('click', saveNewExam);
+  clearFormBtn.addEventListener('click', clearForm);
+
+  window.refreshAllData = async function() {
+    showLoading("Synchronisation...");
+    db = await loadDB();
+    ranking = await loadRanking();
+    hideLoading();
+    
+    const activeTab = document.querySelector('.tab-content.active');
+    if (activeTab) {
+      if (activeTab.id === 'tabAccueil') renderAccueil();
+      else if (activeTab.id === 'tabClassement') renderClassement();
+    }
+    
+    showToast('Données synchronisées avec succès !');
+  };
+
+  window.addEventListener('load', async function() {
+    showLoading("Chargement initial...");
+    
+    db = await loadDB();
+    ranking = await loadRanking();
+    
+    if (Object.keys(db).length === 0) {
+      db = {
+        "Physique - Ondes": {
+          "Chapitre 1": [
+            { question: "Quelle est la caractéristique essentielle d'une onde électromagnétique ?", options: ["Elle est constituée uniquement d'un champ magnétique", "Elle comporte un champ électrique et un champ magnétique oscillant à la même fréquence", "Elle est constituée uniquement d'un champ électrique", "Elle ne se propage que dans le vide"], correctIndex: 1 },
+            { question: "Comment sont orientés le champ électrique et le champ magnétique d'une onde électromagnétique ?", options: ["Ils sont parallèles", "Ils sont opposés", "Ils sont perpendiculaires l'un à l'autre", "Ils sont confondus"], correctIndex: 2 },
+            { question: "Quelle est la vitesse de propagation d'une onde électromagnétique dans le vide ?", options: ["3 × 10⁶ m.s⁻¹", "3 × 10⁷ m.s⁻¹", "3 × 10⁸ m.s⁻¹", "3 × 10⁹ m.s⁻¹"], correctIndex: 2 }
+          ],
+          "Chapitre 2": {
+            "Partie 1": [
+              { question: "Que représente la longueur d'onde (λ) ?", options: ["Le nombre de cycles par seconde", "La longueur d'un cycle de l'onde", "Le temps nécessaire pour effectuer un cycle", "La vitesse de propagation de l'onde"], correctIndex: 1 }
+            ],
+            "Partie 2": [
+              { question: "Comment est mesurée la longueur d'onde ?", options: ["En Hertz", "En seconde", "En mètre ou en l'un de ses sous-multiples", "En joule"], correctIndex: 2 }
+            ]
+          }
+        },
+        "Histoire": {
+          "Révision": [
+            { question: "En quelle année a eu lieu la Révolution française ?", options: ["1776", "1789", "1799", "1804"], correctIndex: 1 },
+            { question: "Qui a écrit 'Les Misérables' ?", options: ["Victor Hugo", "Émile Zola", "Gustave Flaubert", "Alexandre Dumas"], correctIndex: 0 }
+          ]
+        }
+      };
+      await saveDB(db);
+      
+      ranking = {
+        "Physique - Ondes|Chapitre 1": [],
+        "Physique - Ondes|Chapitre 2|Partie 1": [],
+        "Physique - Ondes|Chapitre 2|Partie 2": [],
+        "Histoire|Révision": []
+      };
+      await saveRanking(ranking);
+    }
+    
+    hideLoading();
+    showPage('pageRole');
+  });
+
+  // Exposer les fonctions nécessaires à window pour les appels onclick
+  window.renderAccueil = renderAccueil;
+  window.renderCategories = renderCategories;
+  window.renderSubParts = renderSubParts;
+  window.renderClassement = renderClassement;
+  window.displayRanking = displayRanking;
+  window.selectLesson = selectLesson;
+  window.selectCategory = selectCategory;
+  window.startExam = startExam;
+  window.confirmAnswer = confirmAnswer;
+  window.selectOption = selectOption;
+  window.goToQuestion = goToQuestion;
+  window.finishExam = finishExam;
+  window.exitExam = exitExam;
+  window.showDetails = showDetails;
+  window.goToClassement = goToClassement;
+  window.deleteLesson = deleteLesson;
+  window.deleteCategory = deleteCategory;
+  window.deleteSubPart = deleteSubPart;
+  window.addSubPart = addSubPart;
+  window.refreshAllData = refreshAllData;
+  window.clearSelection = clearSelection;
+  window.backToRole = backToRole;
+  window.loginProgrammeur = loginProgrammeur;
+  window.loginEtudiant = loginEtudiant;
+  window.selectRole = selectRole;
+  window.goBackOneStep = goBackOneStep;
+  window.showResultPage = showResultPage;
+
 </script>
 </body>
 </html>
