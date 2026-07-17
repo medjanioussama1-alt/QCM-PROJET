@@ -2,7 +2,7 @@
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>TAKE IT EASY · Plateforme d'examens</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,560 +20,841 @@
   </script>
   
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
     html, body {
       height: 100%;
+      width: 100%;
       font-family: 'Inter', sans-serif;
-      background: linear-gradient(145deg, #f6f9fc 0%, #edf2f7 100%);
+      background: #f0f4f8;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
+      overflow: hidden;
+      padding: 0;
+      margin: 0;
     }
     .app-wrapper {
-      max-width: 1000px;
       width: 100%;
-      max-height: 98vh;
-      overflow-y: auto;
-      background: rgba(255,255,255,0.6);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border-radius: 48px;
-      padding: 2rem 2rem 2.5rem;
-      box-shadow: 0 20px 40px -12px rgba(0,20,30,0.25), 0 8px 24px -6px rgba(0,0,0,0.05);
-      border: 1px solid rgba(255,255,255,0.6);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 0;
+      padding: 0.5rem 1rem 0.3rem;
+      box-shadow: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
     }
-    .app-wrapper::-webkit-scrollbar { width: 6px; }
-    .app-wrapper::-webkit-scrollbar-track { background: transparent; }
-    .app-wrapper::-webkit-scrollbar-thumb { background: #b0cbd9; border-radius: 10px; }
 
     h1 {
-      font-size: 2rem;
+      font-size: 1.5rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      color: #0b2b3d;
-      margin-bottom: 0.25rem;
+      gap: 0.4rem;
+      color: #1a2a3a;
+      margin-bottom: 0.1rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      flex-shrink: 0;
     }
-    h1 i { color: #2a7f6e; font-size: 2.2rem; }
+    h1 i { color: #4a90d9; font-size: 1.6rem; filter: drop-shadow(0 2px 8px rgba(74, 144, 217, 0.15)); }
     .subhead {
-      font-size: 0.95rem;
-      color: #3a5a6b;
+      font-size: 0.7rem;
+      color: #6b7a8a;
       font-weight: 400;
-      margin-bottom: 1.5rem;
-      border-right: 3px solid #2a7f6e;
-      padding-right: 1rem;
-      background: rgba(42, 127, 110, 0.04);
+      margin-bottom: 0.2rem;
+      border-right: 3px solid #4a90d9;
+      padding-right: 0.8rem;
+      background: rgba(74, 144, 217, 0.04);
       border-radius: 0 12px 12px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
     .panel {
-      background: white;
-      border-radius: 28px;
-      padding: 1.75rem 1.75rem 2rem;
-      box-shadow: 0 6px 18px rgba(0, 20, 30, 0.06);
-      border: 1px solid #ffffffaa;
-      position: relative;
-      min-height: 400px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 0.4rem 0.8rem 0.3rem;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255,255,255,0.8);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
     }
+    .panel > .page-container {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .panel > .page-container::-webkit-scrollbar { width: 4px; }
+    .panel > .page-container::-webkit-scrollbar-track { background: transparent; }
+    .panel > .page-container::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 10px; }
 
     .dev-signature {
       text-align: center;
-      font-size: 0.8rem;
-      color: #678c9e;
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid #ecf3f8;
+      font-size: 0.55rem;
+      color: #b0bec5;
+      margin-top: 0.1rem;
+      padding-top: 0.1rem;
+      border-top: 1px solid rgba(0,0,0,0.03);
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
+      flex-shrink: 0;
     }
     .dev-signature .dev-icon {
-      background: #1e4f5e;
-      color: white;
+      background: rgba(74, 144, 217, 0.06);
+      color: #4a90d9;
       border-radius: 30px;
-      padding: 0.1rem 0.8rem;
-      font-size: 0.7rem;
+      padding: 0.05rem 0.6rem;
+      font-size: 0.5rem;
       font-weight: 700;
       letter-spacing: 0.5px;
     }
 
     .page-container {
       display: none;
-      animation: fadeIn 0.3s ease;
+      animation: floatIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      height: 100%;
+      overflow-y: auto;
     }
     .page-container.active {
-      display: block;
+      display: flex;
+      flex-direction: column;
     }
 
-    @keyframes fadeIn { 
-      from { opacity: 0; transform: translateY(8px); } 
-      to { opacity: 1; transform: translateY(0); } 
+    @keyframes floatIn {
+      0% { opacity: 0; transform: translateY(15px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .role-selector {
       display: flex;
-      gap: 1.5rem;
+      gap: 1.2rem;
       justify-content: center;
-      padding: 1.5rem 0;
+      padding: 1rem 0;
       flex-wrap: wrap;
+      flex: 1;
+      align-items: center;
     }
     .role-card {
-      background: #f7fafd;
-      border-radius: 28px;
-      padding: 2rem 3rem;
+      background: #ffffff;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 1.5rem 2rem;
       text-align: center;
       cursor: pointer;
-      transition: 0.3s;
-      border: 3px solid transparent;
-      min-width: 200px;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1px solid #e8edf2;
+      min-width: 160px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
     }
-    .role-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
-    .role-card.prog { border-color: #1e4f5e; }
-    .role-card.etud { border-color: #2a7f6e; }
-    .role-card .icon { font-size: 3rem; margin-bottom: 0.5rem; }
-    .role-card .title { font-weight: 700; font-size: 1.3rem; color: #0b2b3d; }
-    .role-card .desc { font-size: 0.9rem; color: #577b8b; margin-top: 0.3rem; }
+    .role-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 12px 40px rgba(0,0,0,0.05); }
+    .role-card.prog { border-color: #b8d4f0; background: #f8faff; }
+    .role-card.etud { border-color: #b8e8d8; background: #f8fffc; }
+    .role-card .icon { font-size: 2rem; margin-bottom: 0.2rem; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.02)); }
+    .role-card .title { font-weight: 700; font-size: 1rem; color: #1a2a3a; }
+    .role-card .desc { font-size: 0.7rem; color: #6b7a8a; margin-top: 0.1rem; }
     .role-card .badge { 
-      background: #1e4f5e; color: white; padding: 0.2rem 1rem; border-radius: 30px; 
-      font-size: 0.7rem; display: inline-block; margin-top: 0.5rem;
+      background: rgba(74, 144, 217, 0.06); color: #4a90d9; padding: 0.1rem 0.6rem; border-radius: 30px; 
+      font-size: 0.55rem; display: inline-block; margin-top: 0.2rem;
+      border: 1px solid rgba(74, 144, 217, 0.04);
     }
-    .role-card.etud .badge { background: #2a7f6e; }
+    .role-card.etud .badge { background: rgba(46, 194, 138, 0.06); color: #2ec28a; border-color: rgba(46, 194, 138, 0.04); }
 
     .login-box {
-      max-width: 400px;
-      margin: 1rem auto;
-      padding: 2rem;
-      background: #f7fafd;
-      border-radius: 28px;
+      max-width: 380px;
+      margin: auto;
+      padding: 1.2rem 1.2rem;
+      background: #ffffff;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 24px;
       text-align: center;
+      border: 1px solid #e8edf2;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.02);
     }
     .login-box input {
       width: 100%;
-      padding: 0.8rem 1.2rem;
+      padding: 0.5rem 1rem;
       border-radius: 30px;
-      border: 1px solid #d9e2e9;
-      font-size: 1rem;
-      margin: 0.5rem 0;
+      border: 1px solid #e8edf2;
+      background: #f8fafc;
+      font-size: 0.85rem;
+      margin: 0.25rem 0;
+      color: #1a2a3a;
+      transition: all 0.3s;
     }
-    .login-box input:focus { outline: 2px solid #2a7f6e; border-color: transparent; }
-    .login-box .error { color: #c73b3b; font-size: 0.9rem; margin-top: 0.5rem; }
-    .login-box .success { color: #1b8b6d; font-size: 0.9rem; margin-top: 0.5rem; }
+    .login-box input:focus { outline: none; border-color: #4a90d9; box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.06); }
+    .login-box input::placeholder { color: #a0b0c0; }
+    .login-box .error { color: #e74c3c; font-size: 0.75rem; margin-top: 0.2rem; }
+    .login-box .success { color: #2ec28a; font-size: 0.75rem; margin-top: 0.2rem; }
 
     .tab-nav {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.2rem;
       flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-      border-bottom: 2px solid #ecf3f8;
-      padding-bottom: 0.5rem;
+      margin-bottom: 0.2rem;
+      border-bottom: 1px solid #f0f2f4;
+      padding-bottom: 0.2rem;
+      flex-shrink: 0;
     }
     .tab-btn {
       background: transparent;
       border: none;
-      padding: 0.6rem 1.5rem;
+      padding: 0.25rem 0.6rem;
       border-radius: 30px;
       font-weight: 600;
-      font-size: 0.95rem;
-      color: #3a5a6b;
+      font-size: 0.7rem;
+      color: #6b7a8a;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.2rem;
     }
-    .tab-btn:hover { background: #ecf3f8; }
-    .tab-btn.active { background: #1e4f5e; color: white; }
-    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-btn:hover { background: #f0f4f8; color: #1a2a3a; }
+    .tab-btn.active { background: rgba(74, 144, 217, 0.06); color: #4a90d9; box-shadow: 0 0 0 1px rgba(74, 144, 217, 0.04); }
+    .tab-content { display: none; animation: floatIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); flex: 1; overflow-y: auto; min-height: 0; }
     .tab-content.active { display: block; }
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 1rem;
-      margin: 1rem 0;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+      margin: 0.3rem 0;
     }
     .card {
-      background: #f7fafd;
-      border-radius: 20px;
-      padding: 1.2rem;
+      background: #ffffff;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 0.6rem;
       text-align: center;
       cursor: pointer;
-      transition: 0.2s;
-      border: 2px solid transparent;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1px solid #e8edf2;
       position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.01);
     }
-    .card:hover { background: #eef4f9; border-color: #cbdae5; transform: translateY(-3px); }
-    .card .card-title { font-weight: 600; color: #0b2b3d; font-size: 1.1rem; }
-    .card .card-sub { font-size: 0.8rem; color: #678c9e; margin-top: 0.3rem; }
+    .card:hover { background: #fafcfe; border-color: #b8d4f0; transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 40px rgba(0,0,0,0.03); }
+    .card .card-title { font-weight: 600; color: #1a2a3a; font-size: 0.85rem; }
+    .card .card-sub { font-size: 0.65rem; color: #6b7a8a; margin-top: 0.1rem; }
     .card .card-badge {
       position: absolute;
-      top: -8px;
-      right: -8px;
-      background: #2a7f6e;
-      color: white;
+      top: -6px;
+      right: -6px;
+      background: rgba(74, 144, 217, 0.06);
+      color: #4a90d9;
       border-radius: 30px;
-      padding: 0.1rem 0.7rem;
-      font-size: 0.7rem;
+      padding: 0.05rem 0.4rem;
+      font-size: 0.55rem;
       font-weight: 700;
+      border: 1px solid rgba(74, 144, 217, 0.04);
     }
     .card .delete-btn {
       position: absolute;
-      top: -8px;
-      left: -8px;
-      background: #c73b3b;
-      color: white;
-      border: none;
+      top: -6px;
+      left: -6px;
+      background: rgba(231, 76, 60, 0.06);
+      color: #e74c3c;
+      border: 1px solid rgba(231, 76, 60, 0.04);
       border-radius: 30px;
-      width: 24px;
-      height: 24px;
-      font-size: 0.7rem;
+      width: 18px;
+      height: 18px;
+      font-size: 0.5rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transition: 0.2s;
+      transition: all 0.3s;
     }
     .card:hover .delete-btn { opacity: 1; }
-    .card .delete-btn:hover { background: #a02020; }
+    .card .delete-btn:hover { background: rgba(231, 76, 60, 0.1); }
 
     .btn-primary {
-      background: #1e4f5e;
-      border: none;
-      padding: 0.7rem 1.8rem;
+      background: rgba(74, 144, 217, 0.06);
+      border: 1px solid rgba(74, 144, 217, 0.06);
+      padding: 0.3rem 0.9rem;
       border-radius: 40px;
       font-weight: 600;
-      font-size: 1rem;
-      color: white;
+      font-size: 0.75rem;
+      color: #1a2a3a;
       display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.3rem;
       cursor: pointer;
-      transition: 0.2s;
-      box-shadow: 0 4px 8px -2px rgba(23, 63, 73, 0.2);
-      border: 1px solid #1e4f5e;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.01);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: #ffffff;
+      border-color: #e8edf2;
     }
-    .btn-primary:hover { background: #143b47; transform: scale(0.97); }
-    .btn-success { background: #1e7a5e; border-color: #1a6a51; }
-    .btn-success:hover { background: #146349; }
-    .btn-outline { background: transparent; color: #1e4f5e; border: 1px solid #1e4f5e; }
-    .btn-outline:hover { background: #e3edf5; transform: scale(0.97); }
-    .btn-secondary { background: #6c8a9a; border-color: #5a7685; }
-    .btn-secondary:hover { background: #547086; }
-    .btn-danger { background: #c73b3b; border-color: #a02020; }
-    .btn-danger:hover { background: #a02020; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    .btn-primary:hover { background: #f8faff; border-color: #b8d4f0; transform: scale(1.02); box-shadow: 0 4px 12px rgba(74, 144, 217, 0.04); }
+    .btn-success { background: rgba(46, 194, 138, 0.06); border-color: rgba(46, 194, 138, 0.06); }
+    .btn-success:hover { background: rgba(46, 194, 138, 0.08); border-color: #2ec28a; }
+    .btn-outline { background: transparent; color: #6b7a8a; border: 1px solid #e8edf2; }
+    .btn-outline:hover { background: #f8fafc; color: #1a2a3a; }
+    .btn-secondary { background: #f8fafc; border-color: #e8edf2; }
+    .btn-secondary:hover { background: #f0f4f8; }
+    .btn-danger { background: rgba(231, 76, 60, 0.06); border-color: rgba(231, 76, 60, 0.06); }
+    .btn-danger:hover { background: rgba(231, 76, 60, 0.08); }
+    .btn-danger-full { background: rgba(231, 76, 60, 0.06); border-color: rgba(231, 76, 60, 0.08); color: #e74c3c; }
+    .btn-danger-full:hover { background: rgba(231, 76, 60, 0.1); }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
 
-    .qcm-question {
-      font-weight: 600;
-      font-size: 1.15rem;
-      color: #0f3445;
-      margin-bottom: 1.2rem;
-      display: flex;
-      align-items: baseline;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      line-height: 1.7;
+    /* ===== STYLES EXAMEN - PLEIN ÉCRAN ===== */
+    #examContainer {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .qcm-question .badge {
-      background: #d3e3ed;
-      color: #1b4a5e;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.25rem 0.9rem;
-      border-radius: 30px;
-      white-space: nowrap;
-    }
-    .options {
+    #examContainer.active {
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
-      margin-top: 0.25rem;
+      height: 100%;
     }
-    .option-item {
+
+    #questionContainer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #questionContainer > div {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Carte principale de la question - occupation totale */
+    .question-fullscreen {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 0.6rem 1rem;
+      border: 1px solid #e8edf2;
+      animation: floatIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.01);
+    }
+
+    /* Zone de contenu : tout l'espace restant */
+    .question-fullscreen .question-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      gap: 0.3rem;
+    }
+
+    /* Bloc question - taille adaptative */
+    .question-fullscreen .qcm-question {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      flex-shrink: 0;
+      padding: 0.3rem 0.6rem;
+      background: #f8fafc;
+      border-radius: 14px;
+      border-left: 4px solid #4a90d9;
+      overflow-y: auto;
+      max-height: 35vh;
+    }
+    .question-fullscreen .qcm-question .badge {
+      background: rgba(74, 144, 217, 0.06);
+      color: #4a90d9;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.1rem 0.6rem;
+      border-radius: 30px;
+      display: inline-block;
+      width: fit-content;
+      border: 1px solid rgba(74, 144, 217, 0.04);
+      flex-shrink: 0;
+    }
+    .question-fullscreen .qcm-question .question-text {
+      font-size: clamp(1rem, 2.2vh, 1.5rem);
+      color: #1a2a3a;
+      line-height: 1.5;
+      padding: 0.1rem 0;
+      flex: 1;
+      overflow-y: auto;
+      word-wrap: break-word;
+      white-space: normal;
+    }
+
+    /* Bloc des options - prend tout l'espace restant */
+    .question-fullscreen .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0.2rem 0;
+      justify-content: center;
+    }
+    .question-fullscreen .option-item {
       display: flex;
       align-items: center;
-      gap: 0.8rem;
-      padding: 0.7rem 1rem;
-      border-radius: 18px;
-      background: #f7fafd;
-      border: 2px solid transparent;
-      transition: all 0.15s;
-      font-size: 1rem;
+      gap: 0.6rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e8edf2;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-size: clamp(0.85rem, 1.8vh, 1.1rem);
       cursor: pointer;
       position: relative;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
     }
-    .option-item:hover:not(.disabled) { background: #eef4f9; border-color: #cbdae5; }
-    .option-item.selected { border-color: #1e4f5e; background: #e3edf5; }
-    .option-item.correct { background: #d4f0e6; border-color: #1b8b6d; }
-    .option-item.correct .marker { background: #1b8b6d; color: white; }
-    .option-item.wrong { background: #fce7e7; border-color: #c73b3b; }
-    .option-item.wrong .marker { background: #c73b3b; color: white; }
-    .option-item.disabled { cursor: default; }
-    .option-item.disabled:hover { background: #f7fafd; border-color: transparent; }
-    .marker {
+    .question-fullscreen .option-item:hover:not(.disabled) { background: #ffffff; border-color: #b8d4f0; transform: translateX(6px); box-shadow: 0 2px 8px rgba(74, 144, 217, 0.03); }
+    .question-fullscreen .option-item.selected { border-color: #4a90d9; background: rgba(74, 144, 217, 0.04); box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.04); }
+    .question-fullscreen .option-item.correct { background: rgba(46, 194, 138, 0.04); border-color: #2ec28a; box-shadow: 0 0 0 2px rgba(46, 194, 138, 0.04); }
+    .question-fullscreen .option-item.correct .marker { background: rgba(46, 194, 138, 0.06); color: #2ec28a; }
+    .question-fullscreen .option-item.wrong { background: rgba(231, 76, 60, 0.04); border-color: #e74c3c; box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.04); }
+    .question-fullscreen .option-item.wrong .marker { background: rgba(231, 76, 60, 0.06); color: #e74c3c; }
+    .question-fullscreen .option-item.disabled { cursor: default; }
+    .question-fullscreen .option-item.disabled:hover { background: #f8fafc; border-color: #e8edf2; transform: none; box-shadow: none; }
+    .question-fullscreen .option-item .marker {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 30px;
-      background: #d3dfe8;
-      color: #1d3e4f;
+      width: clamp(26px, 4vh, 34px);
+      height: clamp(26px, 4vh, 34px);
+      border-radius: 50%;
+      background: #eef2f6;
+      color: #6b7a8a;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: clamp(0.7rem, 1.4vh, 0.9rem);
       flex-shrink: 0;
+      transition: all 0.3s;
     }
-    .option-text { flex: 1; }
+    .question-fullscreen .option-item .option-text {
+      flex: 1;
+      color: #1a2a3a;
+      font-size: clamp(0.85rem, 1.8vh, 1.1rem);
+      word-wrap: break-word;
+    }
 
-    .nav-buttons {
+    /* Barre de confirmation compacte */
+    .question-fullscreen .confirm-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 1.8rem;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-    .progress-info {
-      font-weight: 500;
-      color: #3a5a6b;
-      background: #ecf3f8;
-      padding: 0.3rem 1.2rem;
-      border-radius: 30px;
-      font-size: 0.9rem;
-    }
-    .empty-state {
-      text-align: center;
-      padding: 2.5rem 1rem;
-      color: #577b8b;
-      background: #f0f6fb;
-      border-radius: 32px;
-      border: 1px dashed #b2cddd;
-    }
-    .empty-state i { font-size: 2.4rem; color: #6d95a8; margin-bottom: 0.5rem; }
-    .footer-meta {
-      margin-top: 1.2rem;
-      font-size: 0.8rem;
-      color: #678c9e;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid #dce8f0;
-      padding-top: 1.2rem;
-      flex-wrap: wrap;
+      justify-content: center;
       gap: 0.5rem;
-    }
-    .score-area {
-      background: #1e4f5e10;
-      padding: 0.3rem 1.2rem;
-      border-radius: 30px;
-      font-weight: 600;
-      color: #1e4f5e;
-    }
-    .score-area i { margin-left: 6px; }
-
-    .format-hint {
-      background: #f0f6fb;
+      margin: 0.2rem 0 0.1rem;
+      padding: 0.2rem;
+      background: #f8fafc;
       border-radius: 16px;
-      padding: 1rem 1.2rem;
-      font-size: 0.9rem;
-      color: #3a5a6b;
-      border-left: 4px solid #2a7f6e;
-      margin-bottom: 0.5rem;
+      border: 1px solid #e8edf2;
+      flex-shrink: 0;
+      flex-wrap: wrap;
     }
-    .format-hint code { background: #e3edf5; padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.85rem; }
-    .format-hint .star-highlight { color: #e67e22; font-weight: 700; }
+    .question-fullscreen .confirm-bar .btn-primary {
+      padding: 0.2rem 0.7rem;
+      font-size: 0.7rem;
+    }
+
+    /* Navigation en bas - compacte */
+    .question-fullscreen .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.3rem;
+      padding-top: 0.3rem;
+      border-top: 1px solid #f0f2f4;
+      flex-shrink: 0;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .question-fullscreen .nav-buttons .progress-info {
+      font-weight: 500;
+      color: #6b7a8a;
+      background: #f8fafc;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      border: 1px solid #e8edf2;
+    }
+    .question-fullscreen .nav-buttons .btn-primary {
+      padding: 0.2rem 0.7rem;
+      font-size: 0.7rem;
+    }
+
+    /* En-tête de l'examen */
+    .exam-header-full {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 0.3rem 0.6rem;
+      margin-bottom: 0.3rem;
+      border: 1px solid #e8edf2;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.01);
+    }
+    .exam-progress-bar {
+      width: 100%;
+      height: 3px;
+      background: #eef2f6;
+      border-radius: 3px;
+      margin-top: 0.2rem;
+      overflow: hidden;
+    }
+    .exam-progress-bar .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4a90d9, #2ec28a);
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+    .exam-header-full .exam-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.2rem;
+    }
+    .exam-header-full .exam-info .exam-title {
+      font-weight: 600;
+      color: #6b7a8a;
+      font-size: 0.7rem;
+    }
+    .exam-header-full .exam-info .exam-title span { color: #4a90d9; }
+    .exam-header-full .exam-info .exam-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #6b7a8a;
+      font-size: 0.7rem;
+    }
+    .exam-header-full .exam-info .exam-stats .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+    }
+    .exam-header-full .exam-info .exam-stats .stat-item i { font-size: 0.7rem; }
+    .exam-header-full .exam-info .exam-stats .stat-item .value {
+      font-weight: 600;
+      color: #1a2a3a;
+    }
+    .exam-header-full .exam-info .exam-stats .stat-item .value.timer-value {
+      color: #4a90d9;
+      min-width: 40px;
+      text-align: center;
+    }
+    .exam-header-full .exam-info .exam-stats .stat-item .value.timer-value.warning {
+      color: #e74c3c;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* --- Autres styles --- */
+    .format-hint {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.7rem;
+      color: #6b7a8a;
+      border-left: 4px solid #4a90d9;
+      margin-bottom: 0.2rem;
+    }
+    .format-hint code { background: #f0f4f8; padding: 0.05rem 0.3rem; border-radius: 8px; font-size: 0.65rem; color: #1a2a3a; }
 
     .breadcrumb {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.2rem;
       flex-wrap: wrap;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-      color: #577b8b;
+      margin-bottom: 0.2rem;
+      font-size: 0.7rem;
+      color: #6b7a8a;
+      flex-shrink: 0;
     }
-    .breadcrumb span { cursor: pointer; }
-    .breadcrumb span:hover { color: #1e4f5e; text-decoration: underline; }
-    .breadcrumb .sep { color: #b2cddd; }
+    .breadcrumb span { cursor: pointer; transition: all 0.3s; }
+    .breadcrumb span:hover { color: #4a90d9; text-shadow: 0 0 20px rgba(74, 144, 217, 0.04); }
+    .breadcrumb .sep { color: #c0c8d0; }
 
-    .ranking-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 1rem;
-    }
-    .ranking-table th {
-      background: #1e4f5e;
-      color: white;
-      padding: 0.8rem;
-      text-align: left;
-    }
-    .ranking-table td {
-      padding: 0.7rem 0.8rem;
-      border-bottom: 1px solid #ecf3f8;
-    }
-    .ranking-table tr:hover td { background: #f7fafd; }
-    .ranking-table .first { background: #fff8e1; }
-    .ranking-table .first td:first-child { font-size: 1.3rem; }
-    .ranking-table .rank-num { font-weight: 700; color: #1e4f5e; width: 40px; text-align: center; }
-    .ranking-table .rank-star { color: #f5b342; }
-    .ranking-table .rank-score { font-weight: 700; color: #2a7f6e; }
-    .refresh-btn { background: transparent; border: none; color: #2a7f6e; cursor: pointer; font-size: 1.2rem; }
-    .refresh-btn:hover { transform: rotate(180deg); transition: 0.5s; }
-
-    .result-page {
-      background: white;
-      border-radius: 28px;
-      padding: 2.5rem;
+    .empty-state {
       text-align: center;
-      border: 2px solid #e5edf3;
+      padding: 1rem 0.8rem;
+      color: #6b7a8a;
+      background: #f8fafc;
+      border-radius: 32px;
+      border: 1px dashed #e8edf2;
     }
-    .result-page .big-score {
-      font-size: 4rem;
-      font-weight: 700;
-      color: #1e4f5e;
-    }
-    .result-page .big-score .percent { color: #2a7f6e; }
-    .result-page .stats {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin: 1.5rem 0;
-      flex-wrap: wrap;
-    }
-    .result-page .stat-item {
-      background: #f7fafd;
-      padding: 1rem 2rem;
-      border-radius: 20px;
-      min-width: 120px;
-    }
-    .result-page .stat-item .num { font-size: 1.8rem; font-weight: 700; }
-    .result-page .stat-item .label { font-size: 0.8rem; color: #577b8b; }
-    .result-page .stat-item.correct .num { color: #1b8b6d; }
-    .result-page .stat-item.wrong .num { color: #c73b3b; }
-    .result-page .grade { font-size: 1.5rem; margin-top: 1rem; }
+    .empty-state i { font-size: 1.5rem; color: #c0c8d0; margin-bottom: 0.2rem; }
 
-    .confirm-bar {
+    .footer-meta {
+      margin-top: 0.2rem;
+      font-size: 0.65rem;
+      color: #b0bec5;
       display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-top: 1rem;
-      padding: 1rem;
-      background: #f7fafd;
-      border-radius: 20px;
-      border: 1px solid #d9e2e9;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f0f2f4;
+      padding-top: 0.2rem;
+      flex-wrap: wrap;
+      gap: 0.1rem;
+      flex-shrink: 0;
+    }
+    .score-area {
+      background: #f8fafc;
+      padding: 0.1rem 0.6rem;
+      border-radius: 30px;
+      font-weight: 600;
+      color: #6b7a8a;
+      border: 1px solid #e8edf2;
+      font-size: 0.65rem;
     }
 
     .sync-badge {
-      background: #2a7f6e;
-      color: white;
-      padding: 0.2rem 0.8rem;
+      background: rgba(46, 194, 138, 0.06);
+      color: #2ec28a;
+      padding: 0.05rem 0.5rem;
       border-radius: 30px;
-      font-size: 0.7rem;
+      font-size: 0.55rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: 0.15rem;
+      border: 1px solid rgba(46, 194, 138, 0.04);
     }
 
-    .add-category-form {
-      background: #f7fafd;
-      border-radius: 20px;
-      padding: 1.2rem;
-      margin: 0.8rem 0;
-      border: 2px dashed #b2cddd;
+    .exam-settings {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 0.3rem 0.5rem;
+      margin-bottom: 0.2rem;
+      border: 1px solid #e8edf2;
       display: flex;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .exam-settings .setting-group {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex-wrap: wrap;
+    }
+    .exam-settings label {
+      font-size: 0.65rem;
+      color: #6b7a8a;
+    }
+    .exam-settings input[type="number"],
+    .exam-settings input[type="text"] {
+      padding: 0.15rem 0.4rem;
+      border-radius: 16px;
+      border: 1px solid #e8edf2;
+      background: #ffffff;
+      color: #1a2a3a;
+      font-size: 0.7rem;
+      width: 50px;
+    }
+    .exam-settings input[type="text"] { width: 140px; }
+    .exam-settings input:focus { outline: none; border-color: #4a90d9; box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.04); }
+
+    .add-category-form {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 0.4rem;
+      margin: 0.2rem 0;
+      border: 1px dashed #c0c8d0;
+      display: flex;
+      gap: 0.4rem;
       flex-wrap: wrap;
       align-items: center;
     }
     .add-category-form input {
       flex: 1;
-      padding: 0.6rem 1.2rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 30px;
-      border: 1px solid #d9e2e9;
-      font-size: 1rem;
-      min-width: 150px;
+      border: 1px solid #e8edf2;
+      background: #ffffff;
+      font-size: 0.8rem;
+      min-width: 80px;
+      color: #1a2a3a;
     }
-    .add-category-form input:focus { outline: 2px solid #2a7f6e; border-color: transparent; }
+    .add-category-form input:focus { outline: none; border-color: #4a90d9; }
 
-    #tabAjouter .input-group {
-      flex: 1;
-    }
+    #tabAjouter .input-group { flex: 1; }
     #tabAjouter textarea {
-      min-height: 250px;
-      max-height: 500px;
+      min-height: 80px;
+      max-height: 25vh;
+      background: #f8fafc;
+      border: 1px solid #e8edf2;
+      color: #1a2a3a;
+      border-radius: 12px;
+      padding: 0.4rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      width: 100%;
+      resize: vertical;
     }
-    #tabAjouter .row-actions {
-      margin-top: 0.5rem;
-    }
+    #tabAjouter textarea:focus { outline: none; border-color: #4a90d9; }
     .input-row {
       display: flex;
-      gap: 1rem;
+      gap: 0.4rem;
       flex-wrap: wrap;
     }
     .input-row .input-group {
       flex: 1;
-      min-width: 200px;
-      margin-bottom: 0.5rem;
+      min-width: 100px;
+      margin-bottom: 0.15rem;
     }
     .input-row .input-group label {
-      font-size: 0.85rem;
+      font-size: 0.65rem;
+      color: #6b7a8a;
+      display: block;
+      margin-bottom: 0.05rem;
     }
     .input-row .input-group input {
-      padding: 0.6rem 1rem;
-      border-radius: 20px;
-      border: 1px solid #d9e2e9;
-      font-size: 0.95rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 16px;
+      border: 1px solid #e8edf2;
+      background: #ffffff;
+      font-size: 0.8rem;
       width: 100%;
+      color: #1a2a3a;
     }
-    .input-row .input-group input:focus {
-      outline: 2px solid #2a7f6e;
-      border-color: transparent;
-    }
+    .input-row .input-group input:focus { outline: none; border-color: #4a90d9; }
 
-    #examContainer {
-      margin-top: 1.5rem;
-      display: none;
-    }
-    #examContainer.active {
-      display: block;
-    }
+    .role-etudiant .delete-btn { display: none !important; }
+    .role-etudiant .add-category-form { display: none !important; }
+    .role-etudiant #tabAjouterBtn { display: none !important; }
+    .role-etudiant #tabAjouter { display: none !important; }
 
-    .role-etudiant .delete-btn {
-      display: none !important;
+    .ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.4rem;
     }
-    .role-etudiant .add-category-form {
-      display: none !important;
+    .ranking-table th {
+      background: rgba(74, 144, 217, 0.03);
+      color: #6b7a8a;
+      padding: 0.2rem 0.3rem;
+      text-align: left;
+      border-bottom: 1px solid #f0f2f4;
+      font-size: 0.65rem;
     }
-    .role-etudiant #tabAjouterBtn {
-      display: none !important;
+    .ranking-table td {
+      padding: 0.2rem 0.3rem;
+      border-bottom: 1px solid #f0f2f4;
+      color: #6b7a8a;
+      font-size: 0.7rem;
     }
-    .role-etudiant #tabAjouter {
-      display: none !important;
-    }
+    .ranking-table .first { background: rgba(255, 215, 0, 0.03); }
+    .ranking-table .rank-num { font-weight: 700; color: #6b7a8a; width: 25px; text-align: center; }
+    .ranking-table .rank-star { color: #f1c40f; }
+    .ranking-table .rank-score { font-weight: 700; color: #2ec28a; }
 
-    @media (max-width: 640px) {
-      body { padding: 0.8rem; align-items: flex-start; padding-top: 1rem; }
-      .app-wrapper { padding: 1rem; max-height: 100vh; border-radius: 28px; }
-      .panel { padding: 1.25rem; }
-      .row-actions { flex-direction: column; align-items: stretch; }
-      .btn-primary { justify-content: center; }
-      .nav-buttons { flex-direction: column; align-items: stretch; }
-      .nav-buttons .btn-primary { justify-content: center; }
-      .qcm-question { font-size: 1rem; }
-      .card-grid { grid-template-columns: 1fr 1fr; }
-      .tab-btn { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
-      .role-selector { flex-direction: column; align-items: center; }
-      .role-card { padding: 1.5rem; min-width: unset; width: 100%; }
-      .result-page .stats { flex-direction: column; align-items: center; }
-      .input-row { flex-direction: column; }
-      #tabAjouter textarea { min-height: 180px; }
+    .result-page {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid #e8edf2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .result-page .big-score {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a2a3a;
+    }
+    .result-page .big-score .percent { color: #4a90d9; }
+    .result-page .stats {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 0.4rem 0;
+      flex-wrap: wrap;
+    }
+    .result-page .stat-item {
+      background: #f8fafc;
+      padding: 0.3rem 0.8rem;
+      border-radius: 16px;
+      min-width: 60px;
+      border: 1px solid #e8edf2;
+    }
+    .result-page .stat-item .num { font-size: 1rem; font-weight: 700; }
+    .result-page .stat-item .label { font-size: 0.6rem; color: #6b7a8a; }
+    .result-page .stat-item.correct .num { color: #2ec28a; }
+    .result-page .stat-item.wrong .num { color: #e74c3c; }
+    .result-page .grade { font-size: 1rem; margin-top: 0.2rem; color: #1a2a3a; }
+
+    .wipe-data-area { margin-top: 0.2rem; padding-top: 0.2rem; border-top: 1px solid #f0f2f4; display: flex; justify-content: flex-end; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .app-wrapper { padding: 0.2rem 0.4rem; }
+      .panel { padding: 0.3rem; border-radius: 12px; }
+      h1 { font-size: 1.1rem; }
+      h1 i { font-size: 1.2rem; }
+      .subhead { font-size: 0.55rem; }
+      .role-card { padding: 0.6rem; min-width: unset; width: 100%; max-width: 200px; }
+      .role-selector { flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.6rem 0; }
+      .card-grid { grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+      .tab-btn { padding: 0.15rem 0.4rem; font-size: 0.6rem; }
+      .exam-header-full .exam-info { flex-direction: column; align-items: stretch; text-align: center; }
+      .exam-header-full .exam-info .exam-stats { justify-content: center; }
+      .question-fullscreen .qcm-question { max-height: 25vh; }
+      .question-fullscreen .qcm-question .question-text { font-size: clamp(0.9rem, 2.5vh, 1.2rem); }
+      .question-fullscreen .option-item { padding: 0.3rem 0.6rem; font-size: clamp(0.8rem, 2vh, 1rem); }
+      .question-fullscreen .option-item .marker { width: clamp(22px, 4.5vh, 28px); height: clamp(22px, 4.5vh, 28px); font-size: clamp(0.6rem, 1.5vh, 0.8rem); }
+      .question-fullscreen .option-item .option-text { font-size: clamp(0.8rem, 2vh, 1rem); }
+    }
+    @media (max-width: 480px) {
+      .app-wrapper { padding: 0.1rem; }
+      .panel { padding: 0.2rem; border-radius: 10px; }
+      h1 { font-size: 0.9rem; }
+      .card-grid { grid-template-columns: 1fr 1fr; gap: 0.2rem; }
+      .card { padding: 0.4rem; }
+      .card .card-title { font-size: 0.7rem; }
+      .btn-primary { padding: 0.15rem 0.5rem; font-size: 0.6rem; }
+      .result-page { padding: 0.6rem; }
+      .result-page .big-score { font-size: 1.8rem; }
+      .question-fullscreen { padding: 0.3rem 0.4rem; }
+      .question-fullscreen .qcm-question { padding: 0.2rem 0.4rem; max-height: 20vh; }
+      .question-fullscreen .qcm-question .question-text { font-size: clamp(0.8rem, 2.2vh, 1rem); }
+      .question-fullscreen .option-item { padding: 0.2rem 0.4rem; font-size: clamp(0.7rem, 1.8vh, 0.9rem); }
+      .question-fullscreen .option-item .marker { width: clamp(18px, 4vh, 22px); height: clamp(18px, 4vh, 22px); font-size: clamp(0.5rem, 1.2vh, 0.7rem); }
+      .question-fullscreen .option-item .option-text { font-size: clamp(0.7rem, 1.8vh, 0.9rem); }
+      .exam-header-full .exam-info .exam-title { font-size: 0.55rem; }
+      .exam-header-full .exam-info .exam-stats { font-size: 0.55rem; gap: 0.3rem; }
+      .footer-meta { font-size: 0.5rem; }
+      .score-area { font-size: 0.55rem; padding: 0.05rem 0.4rem; }
+      .question-fullscreen .nav-buttons .progress-info { font-size: 0.6rem; padding: 0.1rem 0.5rem; }
+      .question-fullscreen .nav-buttons .btn-primary { font-size: 0.6rem; padding: 0.15rem 0.4rem; }
     }
   </style>
 </head>
@@ -586,16 +867,16 @@
   </div>
 
   <div class="panel" id="mainPanel">
-    <!-- ========== PAGE : SÉLECTION DU RÔLE ========== -->
+    <!-- PAGE : SÉLECTION DU RÔLE -->
     <div id="pageRole" class="page-container active">
       <div class="role-selector">
-        <div class="role-card prog" onclick="selectRole('programmeur')">
+        <div class="role-card prog" onclick="window.selectRole('programmeur')">
           <div class="icon"><i class="fas fa-code"></i></div>
           <div class="title">Programmeur</div>
           <div class="desc">Gérer les cours, les catégories et les questions</div>
           <div class="badge"><i class="fas fa-lock"></i> Accès protégé</div>
         </div>
-        <div class="role-card etud" onclick="selectRole('etudiant')">
+        <div class="role-card etud" onclick="window.selectRole('etudiant')">
           <div class="icon"><i class="fas fa-user-graduate"></i></div>
           <div class="title">Étudiant</div>
           <div class="desc">Passer les examens et voir le classement</div>
@@ -604,48 +885,49 @@
       </div>
     </div>
 
-    <!-- ========== PAGE : LOGIN PROGRAMMEUR ========== -->
+    <!-- PAGE : LOGIN PROGRAMMEUR -->
     <div id="pageProgLogin" class="page-container">
       <div class="login-box">
-        <i class="fas fa-lock" style="font-size:2rem;color:#1e4f5e;"></i>
-        <h3 style="margin:0.5rem 0;color:#0b2b3d;">Accès Programmeur</h3>
-        <p style="color:#577b8b;font-size:0.9rem;">Entrez le mot de passe pour accéder à la gestion</p>
-        <input type="password" id="progPassword" placeholder="Mot de passe" onkeypress="if(event.key==='Enter') loginProgrammeur()">
+        <i class="fas fa-lock" style="font-size:1.4rem;color:#4a90d9;"></i>
+        <h3 style="margin:0.2rem 0;color:#1a2a3a;font-size:1rem;">Accès Programmeur</h3>
+        <p style="color:#6b7a8a;font-size:0.75rem;">Entrez le mot de passe pour accéder à la gestion</p>
+        <input type="password" id="progPassword" placeholder="Mot de passe" onkeypress="if(event.key==='Enter') window.loginProgrammeur()">
         <div id="progError" class="error"></div>
-        <button class="btn-primary" onclick="loginProgrammeur()" style="width:100%;justify-content:center;margin-top:0.5rem;"><i class="fas fa-unlock"></i> Se connecter</button>
-        <button class="btn-primary btn-outline" onclick="backToRole()" style="width:100%;justify-content:center;margin-top:0.5rem;"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="btn-primary" onclick="window.loginProgrammeur()" style="width:100%;justify-content:center;margin-top:0.2rem;"><i class="fas fa-unlock"></i> Se connecter</button>
+        <button class="btn-primary btn-outline" onclick="window.backToRole()" style="width:100%;justify-content:center;margin-top:0.2rem;"><i class="fas fa-arrow-left"></i> Retour</button>
       </div>
     </div>
 
-    <!-- ========== PAGE : LOGIN ÉTUDIANT ========== -->
+    <!-- PAGE : LOGIN ÉTUDIANT -->
     <div id="pageEtudLogin" class="page-container">
       <div class="login-box">
-        <i class="fas fa-user-graduate" style="font-size:2rem;color:#2a7f6e;"></i>
-        <h3 style="margin:0.5rem 0;color:#0b2b3d;">Accès Étudiant</h3>
-        <p style="color:#577b8b;font-size:0.9rem;">Choisissez un pseudo pour commencer l'examen</p>
-        <input type="text" id="etudiantPseudo" placeholder="Votre pseudo" onkeypress="if(event.key==='Enter') loginEtudiant()">
+        <i class="fas fa-user-graduate" style="font-size:1.4rem;color:#2ec28a;"></i>
+        <h3 style="margin:0.2rem 0;color:#1a2a3a;font-size:1rem;">Accès Étudiant</h3>
+        <p style="color:#6b7a8a;font-size:0.75rem;">Créez votre compte avec un nom et un mot de passe</p>
+        <input type="text" id="etudiantPseudo" placeholder="Nom d'utilisateur" onkeypress="if(event.key==='Enter') window.loginEtudiant()">
+        <input type="password" id="etudiantPassword" placeholder="Mot de passe" onkeypress="if(event.key==='Enter') window.loginEtudiant()">
         <div id="etudiantError" class="error"></div>
         <div id="etudiantSuccess" class="success"></div>
-        <button class="btn-primary" onclick="loginEtudiant()" style="width:100%;justify-content:center;margin-top:0.5rem;"><i class="fas fa-play"></i> Commencer</button>
-        <button class="btn-primary btn-outline" onclick="backToRole()" style="width:100%;justify-content:center;margin-top:0.5rem;"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="btn-primary" onclick="window.loginEtudiant()" style="width:100%;justify-content:center;margin-top:0.2rem;"><i class="fas fa-play"></i> Se connecter / S'inscrire</button>
+        <button class="btn-primary btn-outline" onclick="window.backToRole()" style="width:100%;justify-content:center;margin-top:0.2rem;"><i class="fas fa-arrow-left"></i> Retour</button>
       </div>
     </div>
 
-    <!-- ========== PAGE : CONTENU PRINCIPAL ========== -->
+    <!-- PAGE : CONTENU PRINCIPAL -->
     <div id="pageMain" class="page-container">
       <div class="tab-nav" id="mainTabNav">
         <button class="tab-btn active" data-tab="tabAccueil"><i class="fas fa-home"></i> Accueil</button>
         <button class="tab-btn hidden" data-tab="tabAjouter" id="tabAjouterBtn"><i class="fas fa-plus-circle"></i> Ajouter un examen</button>
         <button class="tab-btn hidden" data-tab="tabClassement" id="tabClassementBtn"><i class="fas fa-trophy"></i> Classement</button>
-        <button class="tab-btn" data-tab="tabActualiser" id="tabActualiserBtn" style="background:#2a7f6e;color:white;" onclick="refreshAllData()"><i class="fas fa-sync-alt"></i> Actualiser</button>
-        <button class="tab-btn btn-secondary" onclick="backToRole()" style="background:#6c8a9a;color:white;"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="tab-btn" data-tab="tabActualiser" id="tabActualiserBtn" style="background:rgba(74,144,217,0.04);color:#4a90d9;" onclick="window.refreshAllData()"><i class="fas fa-sync-alt"></i> Actualiser</button>
+        <button class="tab-btn btn-secondary" onclick="window.backToRole()" style="color:#6b7a8a;"><i class="fas fa-arrow-left"></i> Retour</button>
       </div>
 
       <div id="tabAccueil" class="tab-content active">
         <div id="accueilContent"></div>
       </div>
 
-      <!-- Onglet Ajouter (visible uniquement pour le programmeur) -->
+      <!-- Onglet Ajouter (programmeur) -->
       <div id="tabAjouter" class="tab-content">
         <div class="input-row">
           <div class="input-group">
@@ -657,40 +939,60 @@
             <input type="text" id="newCategoryName" placeholder="Ex: Chapitre 1">
           </div>
           <div class="input-group">
-            <label for="newSubPartName"><i class="fas fa-layer-group"></i> Nom de la sous-catégorie <span style="color:#678c9e;font-weight:400;">(optionnel)</span></label>
+            <label for="newSubPartName"><i class="fas fa-layer-group"></i> Sous-catégorie <span style="color:#6b7a8a;font-weight:400;">(optionnel)</span></label>
             <input type="text" id="newSubPartName" placeholder="Ex: Partie 1">
+          </div>
+        </div>
+
+        <div class="exam-settings">
+          <div class="setting-group">
+            <label><i class="fas fa-music"></i> Musique (URL) :</label>
+            <input type="text" id="examMusicUrl" placeholder="https://www.youtube.com/embed/..." style="width:160px;">
+          </div>
+          <div class="setting-group">
+            <label><i class="fas fa-clock"></i> Durée :</label>
+            <input type="number" id="examDuration" value="10" min="1" max="120" style="width:45px;">
+            <span style="color:#6b7a8a;font-size:0.6rem;">min</span>
+          </div>
+          <div class="setting-group">
+            <label><i class="fas fa-heart"></i> Cœurs :</label>
+            <input type="number" id="examMaxHearts" value="3" min="1" max="10" style="width:40px;">
           </div>
         </div>
 
         <div class="format-hint">
           <i class="fas fa-info-circle"></i> 
           <strong>Format :</strong> Chaque ligne = une question<br>
-          <code>Question | *Option correcte | Option | Option | Option</code><br>
-          <span style="color: #e67e22;">⭐ La <strong>*</strong> indique la bonne réponse</span>
+          <code>Question | *Option correcte | Option | Option | Option</code>
+          <span style="color: #f1c40f;">⭐ La <strong>*</strong> indique la bonne réponse</span>
         </div>
 
         <div class="input-group" style="flex:1;">
           <label for="newQuestionsText"><i class="fas fa-pen-to-square"></i> Questions</label>
-          <textarea id="newQuestionsText" placeholder="Saisissez vos questions au format..." style="min-height:200px;max-height:70vh;height:100%;flex:1;"></textarea>
+          <textarea id="newQuestionsText" placeholder="Saisissez vos questions au format..." style="min-height:70px;max-height:20vh;"></textarea>
         </div>
 
-        <div class="row-actions" style="margin-top:0.5rem;">
-          <button class="btn-primary btn-success" id="saveExamBtn"><i class="fas fa-save"></i> Enregistrer l'examen</button>
+        <div class="row-actions" style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.2rem;">
+          <button class="btn-primary btn-success" id="saveExamBtn"><i class="fas fa-save"></i> Enregistrer</button>
           <button class="btn-primary btn-secondary" id="clearFormBtn"><i class="fas fa-eraser"></i> Effacer</button>
-          <button class="btn-primary btn-outline" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+          <button class="btn-primary btn-outline" onclick="window.goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+        </div>
+
+        <div class="wipe-data-area">
+          <button class="btn-primary btn-danger-full" onclick="window.wipeAllData()" style="padding:0.15rem 0.5rem;font-size:0.6rem;">
+            <i class="fas fa-trash-alt"></i> Effacer toutes les données
+          </button>
         </div>
       </div>
 
       <div id="tabClassement" class="tab-content">
         <div id="classementContent"></div>
-        <div style="margin-top:1rem;">
-          <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+        <div style="margin-top:0.3rem;">
+          <button class="btn-primary btn-secondary" onclick="window.goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
         </div>
       </div>
 
-      <div id="tabActualiser" class="tab-content hidden">
-        <!-- Juste pour le bouton -->
-      </div>
+      <div id="tabActualiser" class="tab-content hidden"></div>
 
       <!-- Conteneur pour l'examen -->
       <div id="examContainer">
@@ -699,9 +1001,9 @@
 
       <div class="footer-meta">
         <div id="footerLeft">
-          <span><i class="fas fa-check-circle" style="color: #1b8b6d;"></i> Correct</span>
-          <span style="margin-right:1rem;"><i class="fas fa-times-circle" style="color: #c73b3b;"></i> Incorrect</span>
-          <button id="exitExamBtn" class="btn-primary btn-secondary" style="padding:0.2rem 1rem;font-size:0.8rem;display:none;" onclick="exitExam()"><i class="fas fa-home"></i> Accueil</button>
+          <span><i class="fas fa-check-circle" style="color: #2ec28a;"></i> Correct</span>
+          <span style="margin-right:0.4rem;"><i class="fas fa-times-circle" style="color: #e74c3c;"></i> Incorrect</span>
+          <button id="exitExamBtn" class="btn-primary btn-secondary" style="padding:0.05rem 0.4rem;font-size:0.55rem;display:none;" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
         </div>
         <div id="scoreDisplay" class="score-area"><i class="fas fa-star"></i> Note: —</div>
       </div>
@@ -712,15 +1014,13 @@
       <span class="dev-icon"><i class="fas fa-code"></i> OU-MDJ</span>
       <span>© 2026 Tous droits réservés</span>
     </div>
-
   </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-  // Configuration Firebase
   const firebaseConfig = {
     apiKey: "AIzaSyCf9zanMm3Jh_dr9IOtBiIngBTDkKuLLP4",
     authDomain: "qcmp-8c10f.firebaseapp.com",
@@ -731,7 +1031,6 @@
     measurementId: "G-66JJL1Q77T"
   };
 
-  // Initialisation Firebase
   const app = initializeApp(firebaseConfig);
   const dbFirestore = getFirestore(app);
 
@@ -739,6 +1038,7 @@
 
   let db = {};
   let ranking = {};
+  let studentAccounts = {};
   let currentRole = null;
   let currentPseudo = null;
   let currentLesson = null;
@@ -751,7 +1051,14 @@
   let currentExamKey = null;
   let navigationStack = [];
 
-  // ===== FONCTIONS DE CHARGEMENT/SAUVEGARDE FIREBASE =====
+  let hearts = 3;
+  let MAX_HEARTS = 3;
+  let examTimer = null;
+  let timeLeft = 0;
+  let totalTime = 0;
+  let timerInterval = null;
+  let audioPlayer = null;
+
   async function loadDB() {
     try {
       const snap = await getDoc(doc(dbFirestore, "database", "exams"));
@@ -792,16 +1099,38 @@
     }
   }
 
-  // ===== FONCTIONS UTILITAIRES =====
-  function showToast(message) {
+  async function loadStudentAccounts() {
+    try {
+      const snap = await getDoc(doc(dbFirestore, "database", "students"));
+      return snap.exists() ? snap.data() : {};
+    } catch (error) {
+      console.error("Erreur lors du chargement des comptes étudiants:", error);
+      return {};
+    }
+  }
+
+  async function saveStudentAccounts(data) {
+    try {
+      await setDoc(doc(dbFirestore, "database", "students"), data);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde des comptes étudiants:", error);
+      return false;
+    }
+  }
+
+  function showToast(message, isError = false) {
     const toast = document.createElement('div');
     toast.style.cssText = `
-      position: fixed; bottom: 20px; right: 20px; background: #1e4f5e; color: white;
-      padding: 1rem 2rem; border-radius: 30px; font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 9999;
-      animation: fadeIn 0.3s ease;
+      position: fixed; bottom: 12px; right: 12px; background: ${isError ? 'rgba(231,76,60,0.06)' : 'rgba(46,194,138,0.06)'};
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: #1a2a3a; padding: 0.4rem 0.8rem; border-radius: 30px; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03); z-index: 9999;
+      border: 1px solid ${isError ? 'rgba(231,76,60,0.08)' : 'rgba(46,194,138,0.08)'};
+      animation: floatIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 90%; font-size: 0.75rem;
     `;
-    toast.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+    toast.innerHTML = (isError ? '<i class="fas fa-exclamation-circle" style="color:#e74c3c;"></i> ' : '<i class="fas fa-check-circle" style="color:#2ec28a;"></i> ') + message;
     document.body.appendChild(toast);
     setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 2000);
   }
@@ -820,63 +1149,37 @@
     }
   }
 
-  // Références DOM
-  const pageRole = document.getElementById('pageRole');
-  const pageProgLogin = document.getElementById('pageProgLogin');
-  const pageEtudLogin = document.getElementById('pageEtudLogin');
-  const pageMain = document.getElementById('pageMain');
-  const mainPanel = document.getElementById('mainPanel');
-  const tabAjouterBtn = document.getElementById('tabAjouterBtn');
-  const tabClassementBtn = document.getElementById('tabClassementBtn');
-  const accueilContent = document.getElementById('accueilContent');
-  const questionContainer = document.getElementById('questionContainer');
-  const examContainer = document.getElementById('examContainer');
-  const scoreDisplay = document.getElementById('scoreDisplay');
-  const exitExamBtn = document.getElementById('exitExamBtn');
-  const classementContent = document.getElementById('classementContent');
-
-  const newLessonName = document.getElementById('newLessonName');
-  const newCategoryName = document.getElementById('newCategoryName');
-  const newSubPartName = document.getElementById('newSubPartName');
-  const newQuestionsText = document.getElementById('newQuestionsText');
-  const saveExamBtn = document.getElementById('saveExamBtn');
-  const clearFormBtn = document.getElementById('clearFormBtn');
-
-  // Fonctions de navigation entre pages
   function showPage(pageId) {
     document.querySelectorAll('.page-container').forEach(p => p.classList.remove('active'));
-    document.getElementById(pageId).classList.add('active');
+    const page = document.getElementById(pageId);
+    if (page) page.classList.add('active');
   }
 
-  // Sélection du rôle
   window.selectRole = async function(role) {
     showLoading("Chargement des données...");
-    
     db = await loadDB();
     ranking = await loadRanking();
+    studentAccounts = await loadStudentAccounts();
     hideLoading();
-    
     currentRole = role;
-    
     if (role === 'programmeur') {
       mainPanel.classList.remove('role-etudiant');
-    } else {
-      mainPanel.classList.add('role-etudiant');
-    }
-    
-    if (role === 'programmeur') {
       showPage('pageProgLogin');
       document.getElementById('progPassword').value = '';
       document.getElementById('progError').textContent = '';
     } else {
+      mainPanel.classList.add('role-etudiant');
       showPage('pageEtudLogin');
       document.getElementById('etudiantPseudo').value = '';
+      document.getElementById('etudiantPassword').value = '';
       document.getElementById('etudiantError').textContent = '';
       document.getElementById('etudiantSuccess').textContent = '';
     }
   };
 
   window.backToRole = function() {
+    stopExamTimer();
+    stopMusic();
     currentRole = null;
     currentPseudo = null;
     currentLesson = null;
@@ -887,18 +1190,19 @@
     currentIndex = 0;
     selectedOption = null;
     navigationStack = [];
+    hearts = MAX_HEARTS;
     examContainer.classList.remove('active');
     examContainer.style.display = 'none';
     questionContainer.innerHTML = '';
     exitExamBtn.style.display = 'none';
     scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.querySelector('[data-tab="tabAccueil"]').classList.add('active');
+    const accueilTab = document.querySelector('[data-tab="tabAccueil"]');
+    if (accueilTab) accueilTab.classList.add('active');
     mainPanel.classList.remove('role-etudiant');
     showPage('pageRole');
   };
 
-  // Login programmeur
   window.loginProgrammeur = function() {
     const pwd = document.getElementById('progPassword').value;
     if (pwd === PROG_PASSWORD) {
@@ -912,51 +1216,59 @@
       examContainer.style.display = 'none';
       examContainer.classList.remove('active');
       mainPanel.classList.remove('role-etudiant');
+      showToast('✅ Bienvenue Programmeur !');
     } else {
       document.getElementById('progError').textContent = '❌ Mot de passe incorrect';
     }
   };
 
-  // Login étudiant
   window.loginEtudiant = async function() {
     const pseudo = document.getElementById('etudiantPseudo').value.trim();
-    if (!pseudo) {
-      document.getElementById('etudiantError').textContent = '❌ Veuillez entrer un pseudo';
+    const password = document.getElementById('etudiantPassword').value.trim();
+    if (!pseudo || !password) {
+      document.getElementById('etudiantError').textContent = '❌ Veuillez entrer un nom et un mot de passe';
       document.getElementById('etudiantSuccess').textContent = '';
       return;
     }
-
-    ranking = await loadRanking();
-    let pseudoExists = false;
-    for (const key in ranking) {
-      if (ranking[key].some(r => r.pseudo === pseudo)) {
-        pseudoExists = true;
-        break;
+    studentAccounts = await loadStudentAccounts();
+    if (studentAccounts[pseudo]) {
+      if (studentAccounts[pseudo].password === password) {
+        document.getElementById('etudiantError').textContent = '';
+        document.getElementById('etudiantSuccess').textContent = '✅ Bienvenue ' + pseudo + ' !';
+        currentPseudo = pseudo;
+        showPage('pageMain');
+        tabAjouterBtn.classList.add('hidden');
+        tabClassementBtn.classList.remove('hidden');
+        document.querySelector('[data-tab="tabAccueil"]').click();
+        renderAccueil();
+        exitExamBtn.style.display = 'none';
+        examContainer.style.display = 'none';
+        examContainer.classList.remove('active');
+        mainPanel.classList.add('role-etudiant');
+        showToast('✅ Bienvenue ' + pseudo + ' !');
+      } else {
+        document.getElementById('etudiantError').textContent = '❌ Mot de passe incorrect';
+        document.getElementById('etudiantSuccess').textContent = '';
       }
+    } else {
+      studentAccounts[pseudo] = { password: password, exams: {} };
+      await saveStudentAccounts(studentAccounts);
+      document.getElementById('etudiantError').textContent = '';
+      document.getElementById('etudiantSuccess').textContent = '✅ Compte créé ! Bienvenue ' + pseudo + ' !';
+      currentPseudo = pseudo;
+      showPage('pageMain');
+      tabAjouterBtn.classList.add('hidden');
+      tabClassementBtn.classList.remove('hidden');
+      document.querySelector('[data-tab="tabAccueil"]').click();
+      renderAccueil();
+      exitExamBtn.style.display = 'none';
+      examContainer.style.display = 'none';
+      examContainer.classList.remove('active');
+      mainPanel.classList.add('role-etudiant');
+      showToast('✅ Compte créé avec succès !');
     }
-
-    if (pseudoExists) {
-      document.getElementById('etudiantError').textContent = '❌ Ce pseudo est déjà utilisé. Veuillez en choisir un autre.';
-      document.getElementById('etudiantSuccess').textContent = '';
-      return;
-    }
-
-    document.getElementById('etudiantError').textContent = '';
-    document.getElementById('etudiantSuccess').textContent = '✅ Pseudo disponible ! Bienvenue ' + pseudo;
-    
-    currentPseudo = pseudo;
-    showPage('pageMain');
-    tabAjouterBtn.classList.add('hidden');
-    tabClassementBtn.classList.remove('hidden');
-    document.querySelector('[data-tab="tabAccueil"]').click();
-    renderAccueil();
-    exitExamBtn.style.display = 'none';
-    examContainer.style.display = 'none';
-    examContainer.classList.remove('active');
-    mainPanel.classList.add('role-etudiant');
   };
 
-  // Onglets
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', function() {
       if (this.dataset.tab === 'tabActualiser') return;
@@ -976,22 +1288,14 @@
     });
   });
 
-  // ===== FONCTION DE RETOUR UNE ÉTAPE =====
   window.goBackOneStep = function() {
     if (navigationStack.length > 0) {
       const lastState = navigationStack.pop();
-      
-      if (lastState.type === 'accueil') {
-        renderAccueil();
-      } else if (lastState.type === 'categories') {
-        renderCategories(lastState.lesson);
-      } else if (lastState.type === 'subparts') {
-        renderSubParts(lastState.lesson, lastState.category);
-      } else if (lastState.type === 'classement') {
-        renderClassement();
-      } else {
-        renderAccueil();
-      }
+      if (lastState.type === 'accueil') renderAccueil();
+      else if (lastState.type === 'categories') renderCategories(lastState.lesson);
+      else if (lastState.type === 'subparts') renderSubParts(lastState.lesson, lastState.category);
+      else if (lastState.type === 'classement') renderClassement();
+      else renderAccueil();
     } else {
       renderAccueil();
     }
@@ -1001,24 +1305,21 @@
     showLoading("Chargement des cours...");
     db = await loadDB();
     hideLoading();
-    
     const lessonKeys = Object.keys(db);
     const isProg = (currentRole === 'programmeur');
-
     if (lessonKeys.length === 0) {
       accueilContent.innerHTML = `
         <div class="empty-state">
           <i class="fas fa-database"></i>
           <p style="font-weight:500;">Aucun examen enregistré</p>
-          ${isProg ? '<p style="font-size:0.9rem;">Allez dans l\'onglet "Ajouter un examen" pour créer votre premier examen.</p>' : '<p style="font-size:0.9rem;">Aucun examen disponible pour le moment.</p>'}
+          ${isProg ? '<p style="font-size:0.75rem;">Allez dans l\'onglet "Ajouter un examen" pour créer votre premier examen.</p>' : '<p style="font-size:0.75rem;">Aucun examen disponible pour le moment.</p>'}
         </div>
       `;
       return;
     }
-
-    let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
-      <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-graduation-cap"></i> Mes cours</span>
-      <span style="font-size:0.8rem;color:#678c9e;"><i class="fas fa-database"></i> ${Object.keys(db).length} cours</span>
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.2rem;">
+      <span style="font-weight:500;color:#1a2a3a;font-size:0.85rem;"><i class="fas fa-graduation-cap"></i> Mes cours</span>
+      <span style="font-size:0.65rem;color:#6b7a8a;"><i class="fas fa-database"></i> ${Object.keys(db).length} cours</span>
     </div>`;
     html += `<div class="card-grid">`;
     for (const lesson of lessonKeys) {
@@ -1058,24 +1359,21 @@
     showLoading("Chargement des catégories...");
     db = await loadDB();
     hideLoading();
-    
     const categories = Object.keys(db[lesson] || {});
     const isProg = (currentRole === 'programmeur');
-
     let html = `
       <div class="breadcrumb">
         <span onclick="renderAccueil()"><i class="fas fa-home"></i> Accueil</span>
         <span class="sep">›</span>
-        <span style="color:#0b2b3d;font-weight:600;">${lesson}</span>
+        <span style="color:#1a2a3a;font-weight:600;">${lesson}</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-folder-open"></i> Catégories</span>
-        <span style="font-size:0.8rem;color:#678c9e;">${categories.length} catégorie(s)</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.2rem;">
+        <span style="font-weight:500;color:#1a2a3a;font-size:0.85rem;"><i class="fas fa-folder-open"></i> Catégories</span>
+        <span style="font-size:0.65rem;color:#6b7a8a;">${categories.length} catégorie(s)</span>
       </div>
     `;
-
     if (categories.length === 0) {
-      html += `<div class="empty-state" style="padding:1.5rem;"><i class="fas fa-folder"></i><p>Aucune catégorie dans ce cours</p></div>`;
+      html += `<div class="empty-state" style="padding:0.6rem;"><i class="fas fa-folder"></i><p>Aucune catégorie dans ce cours</p></div>`;
     } else {
       html += `<div class="card-grid">`;
       for (const cat of categories) {
@@ -1098,14 +1396,12 @@
       }
       html += `</div>`;
     }
-
     html += `
-      <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
-        <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
+      <div style="margin-top:0.3rem;display:flex;gap:0.2rem;flex-wrap:wrap;">
+        <button class="btn-primary btn-secondary" onclick="window.goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="btn-primary" onclick="window.refreshAllData()" style="margin-left:0.2rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
       </div>
     `;
-
     accueilContent.innerHTML = html;
     navigationStack.push({ type: 'categories', lesson: lesson });
   }
@@ -1114,14 +1410,11 @@
     currentLesson = lesson;
     currentCategory = category;
     currentSubPart = null;
-
     const data = db[lesson]?.[category];
-    
     if (Array.isArray(data)) {
       startExam(lesson, category, null);
       return;
     }
-    
     if (typeof data === 'object' && data !== null) {
       navigationStack.push({ type: 'categories', lesson: lesson });
       renderSubParts(lesson, category);
@@ -1134,26 +1427,23 @@
     showLoading("Chargement des sous-parties...");
     db = await loadDB();
     hideLoading();
-    
     const subParts = Object.keys(db[lesson]?.[category] || {});
     const isProg = (currentRole === 'programmeur');
-
     let html = `
       <div class="breadcrumb">
         <span onclick="renderAccueil()"><i class="fas fa-home"></i> Accueil</span>
         <span class="sep">›</span>
         <span onclick="renderCategories('${lesson}')">${lesson}</span>
         <span class="sep">›</span>
-        <span style="color:#0b2b3d;font-weight:600;">${category}</span>
+        <span style="color:#1a2a3a;font-weight:600;">${category}</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.5rem;">
-        <span style="font-weight:500;color:#1b3b4b;"><i class="fas fa-layer-group"></i> Sous-parties</span>
-        <span style="font-size:0.8rem;color:#678c9e;">${subParts.length} sous-partie(s)</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.2rem;">
+        <span style="font-weight:500;color:#1a2a3a;font-size:0.85rem;"><i class="fas fa-layer-group"></i> Sous-parties</span>
+        <span style="font-size:0.65rem;color:#6b7a8a;">${subParts.length} sous-partie(s)</span>
       </div>
     `;
-
     if (subParts.length === 0) {
-      html += `<div class="empty-state" style="padding:1.5rem;"><i class="fas fa-layer-group"></i><p>Aucune sous-partie dans cette catégorie</p></div>`;
+      html += `<div class="empty-state" style="padding:0.6rem;"><i class="fas fa-layer-group"></i><p>Aucune sous-partie dans cette catégorie</p></div>`;
     } else {
       html += `<div class="card-grid">`;
       for (const sub of subParts) {
@@ -1169,23 +1459,20 @@
       }
       html += `</div>`;
     }
-
     if (isProg) {
       html += `
         <div class="add-category-form">
-          <input type="text" id="newSubPartInput" placeholder="Nom de la nouvelle sous-partie" onkeypress="if(event.key==='Enter') addSubPart('${lesson}','${category}')">
-          <button class="btn-primary btn-success" onclick="addSubPart('${lesson}','${category}')"><i class="fas fa-plus"></i> Ajouter une sous-partie</button>
+          <input type="text" id="newSubPartInput" placeholder="Nom de la nouvelle sous-partie" onkeypress="if(event.key==='Enter') window.addSubPart('${lesson}','${category}')">
+          <button class="btn-primary btn-success" onclick="window.addSubPart('${lesson}','${category}')"><i class="fas fa-plus"></i> Ajouter</button>
         </div>
       `;
     }
-
     html += `
-      <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button class="btn-primary btn-secondary" onclick="goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
-        <button class="btn-primary" onclick="refreshAllData()" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
+      <div style="margin-top:0.3rem;display:flex;gap:0.2rem;flex-wrap:wrap;">
+        <button class="btn-primary btn-secondary" onclick="window.goBackOneStep()"><i class="fas fa-arrow-left"></i> Retour</button>
+        <button class="btn-primary" onclick="window.refreshAllData()" style="margin-left:0.2rem;"><i class="fas fa-sync-alt"></i> Actualiser</button>
       </div>
     `;
-
     accueilContent.innerHTML = html;
     navigationStack.push({ type: 'subparts', lesson: lesson, category: category });
   }
@@ -1198,7 +1485,6 @@
       alert('Veuillez entrer un nom de sous-partie.');
       return;
     }
-
     showLoading("Ajout de la sous-partie...");
     db = await loadDB();
     if (!db[lesson]) db[lesson] = {};
@@ -1208,20 +1494,17 @@
       hideLoading();
       return;
     }
-
     db[lesson][category][subName] = [];
     await saveDB(db);
-
     ranking = await loadRanking();
     const key = lesson + '|' + category + '|' + subName;
     if (!ranking[key]) {
       ranking[key] = [];
       await saveRanking(ranking);
     }
-
     input.value = '';
     hideLoading();
-    showToast('✅ Sous-partie "' + subName + '" ajoutée avec succès !');
+    showToast('✅ Sous-partie "' + subName + '" ajoutée !');
     renderSubParts(lesson, category);
   };
 
@@ -1243,13 +1526,92 @@
     }
   };
 
-  // LANCEMENT DE L'EXAMEN
+  function playMusic(url) {
+    stopMusic();
+    if (!url || url.trim() === '') return;
+    const container = document.createElement('div');
+    container.id = 'musicPlayer';
+    container.style.cssText = 'position:fixed;bottom:8px;right:8px;z-index:1000;width:150px;height:40px;opacity:0.6;';
+    let embedUrl = url.trim();
+    if (embedUrl.includes('watch?v=')) {
+      const videoId = embedUrl.split('v=')[1]?.split('&')[0];
+      if (videoId) embedUrl = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&loop=1&controls=1';
+    } else if (!embedUrl.includes('embed')) {
+      const match = embedUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=))([^?&]+)/);
+      if (match) embedUrl = 'https://www.youtube.com/embed/' + match[1] + '?autoplay=1&loop=1&controls=1';
+    }
+    container.innerHTML = `
+      <iframe src="${embedUrl}" 
+              style="width:100%;height:40px;border:none;border-radius:8px;background:rgba(0,0,0,0.02);"
+              allow="autoplay; encrypted-media"
+              allowfullscreen>
+      </iframe>
+    `;
+    document.body.appendChild(container);
+    audioPlayer = container;
+  }
+
+  function stopMusic() {
+    if (audioPlayer) {
+      audioPlayer.remove();
+      audioPlayer = null;
+    }
+  }
+
+  function startExamTimer(durationMinutes) {
+    stopExamTimer();
+    totalTime = durationMinutes * 60;
+    timeLeft = totalTime;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        showToast('⏰ Temps écoulé ! L\'examen est terminé.', true);
+        if (!examCompleted) {
+          examCompleted = true;
+          const correctCount = questions.filter(q => q.isCorrect === true).length;
+          const total = questions.length;
+          const percent = Math.round((correctCount / total) * 100);
+          if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
+            saveExamResult(currentExamKey, currentPseudo, correctCount, total, percent);
+          }
+          showResultPage();
+        }
+      }
+    }, 1000);
+  }
+
+  function stopExamTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function updateTimerDisplay() {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    const timerEl = document.getElementById('examTimerDisplay');
+    if (timerEl) {
+      timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (timeLeft < 60) {
+        timerEl.classList.add('warning');
+      } else {
+        timerEl.classList.remove('warning');
+      }
+    }
+  }
+
   window.startExam = function(lesson, category, subPart) {
+    currentExamKey = lesson + '|' + category + (subPart ? '|' + subPart : '');
+    loadExamSettings(currentExamKey);
+    hearts = MAX_HEARTS;
     currentLesson = lesson;
     currentCategory = category;
     currentSubPart = subPart;
-    currentExamKey = lesson + '|' + category + (subPart ? '|' + subPart : '');
-
     let rawQuestions = [];
     if (subPart) {
       rawQuestions = db[lesson]?.[category]?.[subPart] || [];
@@ -1260,12 +1622,10 @@
         rawQuestions = rawQuestions.concat(db[lesson][category][sub] || []);
       }
     }
-
     if (rawQuestions.length === 0) {
       alert('Cette section ne contient aucune question.');
       return;
     }
-
     questions = rawQuestions.map(q => ({
       ...q,
       answered: false,
@@ -1275,15 +1635,132 @@
     currentIndex = 0;
     selectedOption = null;
     examCompleted = false;
-
-    examContainer.style.display = 'block';
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    examContainer.style.display = 'flex';
     examContainer.classList.add('active');
     exitExamBtn.style.display = 'inline-flex';
-
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
+    const musicUrl = document.getElementById('examMusicUrl')?.value || '';
+    if (musicUrl.trim()) {
+      playMusic(musicUrl);
+    }
+    const duration = parseInt(document.getElementById('examDuration')?.value) || 10;
+    startExamTimer(duration);
     renderQuestion(0);
   };
+
+  function addExamHeader() {
+    let header = document.getElementById('examHeader');
+    if (!header) {
+      header = document.createElement('div');
+      header.id = 'examHeader';
+      header.className = 'exam-header-full';
+      examContainer.prepend(header);
+    }
+    const total = questions.length;
+    const answered = questions.filter(q => q.answered).length;
+    const progress = total > 0 ? (answered / total) * 100 : 0;
+    const mins = Math.floor(totalTime / 60);
+    const secs = totalTime % 60;
+    header.innerHTML = `
+      <div class="exam-info">
+        <div class="exam-title">
+          <i class="fas fa-file-pen" style="color:#4a90d9;"></i> 
+          ${currentLesson} <span>›</span> ${currentCategory}${currentSubPart ? ' <span>›</span> ' + currentSubPart : ''}
+        </div>
+        <div class="exam-stats">
+          <div class="stat-item">
+            <i class="fas fa-heart" style="color:#e74c3c;"></i>
+            <span class="value" id="heartsDisplay">${hearts}</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-clock" style="color:#4a90d9;"></i>
+            <span class="value timer-value" id="examTimerDisplay">${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-flag"></i>
+            <span class="value">${answered}/${total}</span>
+          </div>
+        </div>
+      </div>
+      <div class="exam-progress-bar">
+        <div class="progress-fill" style="width: ${progress}%;"></div>
+      </div>
+    `;
+  }
+
+  function updateHearts() {
+    const heartsDisplay = document.getElementById('heartsDisplay');
+    if (heartsDisplay) {
+      heartsDisplay.textContent = hearts;
+    }
+  }
+
+  async function saveExamResult(examKey, pseudo, correct, total, percent) {
+    try {
+      ranking = await loadRanking();
+      if (!ranking[examKey]) ranking[examKey] = [];
+      const existing = ranking[examKey].find(r => r.pseudo === pseudo);
+      if (existing) {
+        if (percent > existing.score) {
+          existing.score = percent;
+          existing.correct = correct;
+          existing.total = total;
+          existing.date = new Date().toLocaleString();
+        }
+      } else {
+        ranking[examKey].push({
+          pseudo: pseudo,
+          score: percent,
+          correct: correct,
+          total: total,
+          date: new Date().toLocaleString()
+        });
+      }
+      await saveRanking(ranking);
+      studentAccounts = await loadStudentAccounts();
+      if (studentAccounts[pseudo]) {
+        if (!studentAccounts[pseudo].exams) studentAccounts[pseudo].exams = {};
+        studentAccounts[pseudo].exams[examKey] = { score: percent, correct, total, date: new Date().toLocaleString() };
+        await saveStudentAccounts(studentAccounts);
+      }
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde du résultat:", error);
+    }
+  }
+
+  async function loadExamSettings(examKey) {
+    try {
+      const snap = await getDoc(doc(dbFirestore, "database", "examSettings"));
+      if (snap.exists()) {
+        const settings = snap.data();
+        if (settings[examKey]) {
+          const musicInput = document.getElementById('examMusicUrl');
+          const durationInput = document.getElementById('examDuration');
+          const heartsInput = document.getElementById('examMaxHearts');
+          if (musicInput) musicInput.value = settings[examKey].music || '';
+          if (durationInput) durationInput.value = settings[examKey].duration || 10;
+          if (heartsInput) heartsInput.value = settings[examKey].maxHearts || 3;
+          MAX_HEARTS = settings[examKey].maxHearts || 3;
+        }
+      }
+    } catch (error) {
+      console.error("Erreur lors du chargement des paramètres:", error);
+    }
+  }
+
+  async function saveExamSettings(examKey, music, duration, maxHearts) {
+    try {
+      const snap = await getDoc(doc(dbFirestore, "database", "examSettings"));
+      let settings = snap.exists() ? snap.data() : {};
+      if (!settings[examKey]) settings[examKey] = {};
+      settings[examKey].music = music || '';
+      settings[examKey].duration = duration || 10;
+      settings[examKey].maxHearts = maxHearts || 3;
+      await setDoc(doc(dbFirestore, "database", "examSettings"), settings);
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde des paramètres:", error);
+    }
+  }
 
   window.clearSelection = function(qIdx) {
     if (qIdx !== currentIndex) return;
@@ -1296,23 +1773,21 @@
       showResultPage();
       return;
     }
-
     if (!questions.length || index < 0 || index >= questions.length) {
       questionContainer.innerHTML = `<div class="empty-state"><i class="fas fa-file-pen"></i><p>Aucune question disponible</p></div>`;
       return;
     }
-
     const q = questions[index];
     const total = questions.length;
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-
     const isAnswered = q.answered;
+    const isLast = (index === total - 1);
+    const isFirst = (index === 0);
 
     let optionsHtml = '';
     q.options.forEach((opt, optIdx) => {
       let classes = 'option-item';
       let marker = letters[optIdx] || (optIdx + 1);
-
       if (isAnswered) {
         classes += ' disabled';
         if (optIdx === q.correctIndex) {
@@ -1325,7 +1800,6 @@
           classes += ' selected';
         }
       }
-
       optionsHtml += `
         <div class="${classes}" data-index="${optIdx}" onclick="${isAnswered ? '' : `window.selectOption(${index}, ${optIdx})`}">
           <span class="marker">${marker}</span>
@@ -1339,7 +1813,7 @@
       confirmHtml = `
         <div class="confirm-bar">
           <button class="btn-primary btn-success" onclick="window.confirmAnswer(${index})" ${selectedOption === null ? 'disabled' : ''}>
-            <i class="fas fa-check"></i> Confirmer la réponse
+            <i class="fas fa-check"></i> Confirmer
           </button>
           <button class="btn-primary btn-outline" onclick="window.clearSelection(${index})">
             <i class="fas fa-undo"></i> Annuler
@@ -1349,44 +1823,47 @@
     }
 
     let navButtons = '';
-    const isLast = (index === total - 1);
-    const isFirst = (index === 0);
-
     if (!isFirst) {
-      navButtons += `<button class="btn-primary btn-outline" onclick="window.goToQuestion(${index - 1})"><i class="fas fa-arrow-left"></i> Précédent</button>`;
+      navButtons += `<button class="btn-primary btn-outline" onclick="window.goToQuestion(${index - 1})"><i class="fas fa-arrow-left"></i> Préc.</button>`;
     } else {
       navButtons += `<div></div>`;
     }
-
     if (isLast) {
       if (isAnswered) {
-        navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Terminer l'examen</button>`;
+        navButtons += `<button class="btn-primary btn-success" onclick="window.finishExam()"><i class="fas fa-flag-checkered"></i> Terminer</button>`;
       } else {
-        navButtons += `<button class="btn-primary" disabled style="opacity:0.5; cursor:default;">Confirmez d'abord</button>`;
+        navButtons += `<button class="btn-primary" disabled style="opacity:0.3; cursor:default;">Confirmez</button>`;
       }
     } else {
-      navButtons += `<button class="btn-primary" onclick="window.goToQuestion(${index + 1})"><i class="fas fa-arrow-right"></i> Suivant</button>`;
+      navButtons += `<button class="btn-primary" onclick="window.goToQuestion(${index + 1})"><i class="fas fa-arrow-right"></i> Suiv.</button>`;
     }
 
+    if (hearts <= 0 && !examCompleted) {
+      examCompleted = true;
+      const correctCount = questions.filter(q => q.isCorrect === true).length;
+      const totalQ = questions.length;
+      const percent = Math.round((correctCount / totalQ) * 100);
+      if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
+        saveExamResult(currentExamKey, currentPseudo, correctCount, totalQ, percent);
+      }
+      showResultPage();
+      return;
+    }
+
+    addExamHeader();
+
     const html = `
-      <div style="background: white; border-radius: 24px; padding: 1.5rem 1.8rem; border: 1px solid #e5edf3;">
-        <div class="breadcrumb" style="margin-bottom:1rem;">
-          <span onclick="exitExam()"><i class="fas fa-home"></i> Accueil</span>
-          <span class="sep">›</span>
-          <span onclick="selectLesson('${currentLesson}')">${currentLesson}</span>
-          <span class="sep">›</span>
-          <span onclick="selectCategory('${currentLesson}','${currentCategory}')">${currentCategory}</span>
-          ${currentSubPart ? `<span class="sep">›</span><span style="color:#0b2b3d;font-weight:600;">${currentSubPart}</span>` : ''}
-          <span style="margin-left:auto;font-size:0.7rem;color:#678c9e;">
-            <i class="fas fa-database"></i> ${questions.filter(q => q.answered).length}/${questions.length}
-          </span>
+      <div class="question-fullscreen">
+        <div class="question-content">
+          <div class="qcm-question">
+            <span class="badge">Question ${index+1} / ${total}</span>
+            <div class="question-text">${q.question}</div>
+          </div>
+          <div class="options">
+            ${optionsHtml}
+          </div>
+          ${confirmHtml}
         </div>
-        <div class="qcm-question">
-          <span class="badge">Question ${index+1} sur ${total}</span>
-          ${q.question}
-        </div>
-        <div class="options">${optionsHtml}</div>
-        ${confirmHtml}
         <div class="nav-buttons">
           ${navButtons}
           <span class="progress-info"><i class="fas fa-arrows-left-right"></i> ${index+1}/${total}</span>
@@ -1396,6 +1873,7 @@
 
     questionContainer.innerHTML = html;
     updateScore();
+    updateHearts();
   }
 
   window.selectOption = function(qIdx, optIdx) {
@@ -1411,12 +1889,29 @@
     const q = questions[qIdx];
     if (q.answered) return;
     if (selectedOption === null) return;
-
     q.userAnswer = selectedOption;
     q.answered = true;
     q.isCorrect = (selectedOption === q.correctIndex);
+    if (!q.isCorrect) {
+      hearts--;
+      updateHearts();
+      showToast('❌ Mauvaise réponse ! Il vous reste ' + hearts + ' cœur' + (hearts > 1 ? 's' : ''), true);
+      if (hearts <= 0) {
+        showToast('💔 Vous avez perdu tous vos cœurs ! L\'examen est terminé.', true);
+        examCompleted = true;
+        const correctCount = questions.filter(q => q.isCorrect === true).length;
+        const totalQ = questions.length;
+        const percent = Math.round((correctCount / totalQ) * 100);
+        if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
+          saveExamResult(currentExamKey, currentPseudo, correctCount, totalQ, percent);
+        }
+        showResultPage();
+        return;
+      }
+    } else {
+      showToast('✅ Bonne réponse !', false);
+    }
     selectedOption = null;
-
     renderQuestion(qIdx);
   };
 
@@ -1433,117 +1928,86 @@
       alert('Veuillez répondre à toutes les questions avant de terminer.');
       return;
     }
-
     examCompleted = true;
+    stopExamTimer();
+    stopMusic();
     const correctCount = questions.filter(q => q.isCorrect === true).length;
     const total = questions.length;
     const percent = Math.round((correctCount / total) * 100);
-
     if (currentRole === 'etudiant' && currentPseudo && currentExamKey) {
-      showLoading("Sauvegarde du résultat...");
-      ranking = await loadRanking();
-      if (!ranking[currentExamKey]) ranking[currentExamKey] = [];
-      const existing = ranking[currentExamKey].find(r => r.pseudo === currentPseudo);
-      if (existing) {
-        if (percent > existing.score) {
-          existing.score = percent;
-          existing.correct = correctCount;
-          existing.total = total;
-          existing.date = new Date().toLocaleString();
-        }
-      } else {
-        ranking[currentExamKey].push({
-          pseudo: currentPseudo,
-          score: percent,
-          correct: correctCount,
-          total: total,
-          date: new Date().toLocaleString()
-        });
-      }
-      await saveRanking(ranking);
-      hideLoading();
-      showToast('📊 Résultat sauvegardé !');
+      await saveExamResult(currentExamKey, currentPseudo, correctCount, total, percent);
     }
-
     showResultPage();
   };
 
   function showResultPage() {
+    stopExamTimer();
+    stopMusic();
     const correctCount = questions.filter(q => q.isCorrect === true).length;
     const total = questions.length;
     const percent = Math.round((correctCount / total) * 100);
-
-    let grade = '';
-    let emoji = '';
+    let grade = '', emoji = '';
     if (percent >= 90) { grade = 'Excellent !'; emoji = '⭐'; }
     else if (percent >= 70) { grade = 'Très bien !'; emoji = '👍'; }
     else if (percent >= 50) { grade = 'Peut mieux faire'; emoji = '📖'; }
     else { grade = 'Réessayez'; emoji = '💪'; }
-
+    const heartDisplay = '❤️'.repeat(hearts) + '🖤'.repeat(MAX_HEARTS - hearts);
     const html = `
       <div class="result-page">
-        <h2 style="color:#0b2b3d;margin-bottom:0.5rem;">🎯 Résultat de l'examen</h2>
-        <p style="color:#577b8b;">${currentLesson} › ${currentCategory}${currentSubPart ? ' › ' + currentSubPart : ''}</p>
-        <div class="big-score">
-          <span class="percent">${percent}%</span>
-        </div>
-        <div style="font-size:1.2rem;color:#0b2b3d;">${correctCount} / ${total} bonnes réponses</div>
+        <h2 style="color:#1a2a3a;margin-bottom:0.2rem;font-size:1.1rem;">🎯 Résultat</h2>
+        <p style="color:#6b7a8a;font-size:0.75rem;">${currentLesson} › ${currentCategory}${currentSubPart ? ' › ' + currentSubPart : ''}</p>
+        <div style="font-size:0.9rem;margin:0.1rem 0;color:#6b7a8a;">${heartDisplay}</div>
+        <div class="big-score"><span class="percent">${percent}%</span></div>
+        <div style="font-size:0.9rem;color:#1a2a3a;">${correctCount} / ${total} bonnes réponses</div>
         <div class="grade">${emoji} ${grade}</div>
         <div class="stats">
-          <div class="stat-item correct">
-            <div class="num">${correctCount}</div>
-            <div class="label"><i class="fas fa-check-circle" style="color:#1b8b6d;"></i> Correctes</div>
-          </div>
-          <div class="stat-item wrong">
-            <div class="num">${total - correctCount}</div>
-            <div class="label"><i class="fas fa-times-circle" style="color:#c73b3b;"></i> Incorrectes</div>
-          </div>
+          <div class="stat-item correct"><div class="num">${correctCount}</div><div class="label"><i class="fas fa-check-circle" style="color:#2ec28a;"></i> Correctes</div></div>
+          <div class="stat-item wrong"><div class="num">${total - correctCount}</div><div class="label"><i class="fas fa-times-circle" style="color:#e74c3c;"></i> Incorrectes</div></div>
+          <div class="stat-item" style="border-color:rgba(231,76,60,0.06);"><div class="num" style="color:#e74c3c;">${hearts}</div><div class="label"><i class="fas fa-heart" style="color:#e74c3c;"></i> Cœurs</div></div>
         </div>
-        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
-          <button class="btn-primary" onclick="window.showDetails()"><i class="fas fa-list"></i> Voir les détails</button>
+        <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.4rem;">
+          <button class="btn-primary" onclick="window.showDetails()"><i class="fas fa-list"></i> Détails</button>
           <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
-          ${currentRole === 'etudiant' ? `<button class="btn-primary btn-secondary" onclick="window.goToClassement()"><i class="fas fa-trophy"></i> Voir le classement</button>` : ''}
+          ${currentRole === 'etudiant' ? `<button class="btn-primary btn-secondary" onclick="window.goToClassement()"><i class="fas fa-trophy"></i> Classement</button>` : ''}
         </div>
       </div>
     `;
-
     questionContainer.innerHTML = html;
-    scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
+    scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f1c40f;"></i> Résultat: ${correctCount}/${total} (${percent}%)`;
   }
 
   window.showDetails = function() {
     let html = `
-      <div style="background:white;border-radius:24px;padding:1.5rem;border:1px solid #e5edf3;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
-          <h3 style="color:#0b2b3d;"><i class="fas fa-list"></i> Détail des réponses</h3>
-          <button class="btn-primary btn-secondary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
+      <div style="background:#ffffff;border-radius:18px;padding:0.6rem;border:1px solid #e8edf2;height:100%;display:flex;flex-direction:column;overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;flex-wrap:wrap;flex-shrink:0;">
+          <h3 style="color:#1a2a3a;font-size:0.9rem;"><i class="fas fa-list"></i> Détail des réponses</h3>
+          <button class="btn-primary btn-secondary" onclick="window.showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
         </div>
+        <div style="flex:1;overflow-y:auto;padding-right:0.2rem;">
     `;
-
     questions.forEach((q, idx) => {
       const isCorrect = q.isCorrect;
       const icon = isCorrect ? '✅' : '❌';
-      const color = isCorrect ? '#1b8b6d' : '#c73b3b';
+      const color = isCorrect ? '#2ec28a' : '#e74c3c';
       html += `
-        <div style="padding:1rem;margin-bottom:0.8rem;border-radius:16px;background:${isCorrect ? '#e8f5ef' : '#fce7e7'};border-left:4px solid ${color};">
-          <div style="font-weight:600;font-size:0.9rem;color:#0b2b3d;">${icon} Question ${idx+1}</div>
-          <div style="margin:0.3rem 0;color:#1b3b4b;">${q.question}</div>
-          <div style="font-size:0.9rem;color:#577b8b;">
-            <span style="color:#1b8b6d;">✓ Bonne réponse : ${q.options[q.correctIndex]}</span>
-            ${q.userAnswer !== q.correctIndex ? `<br><span style="color:#c73b3b;">✗ Votre réponse : ${q.options[q.userAnswer]}</span>` : ''}
+        <div style="padding:0.3rem;margin-bottom:0.2rem;border-radius:12px;background:${isCorrect ? 'rgba(46,194,138,0.02)' : 'rgba(231,76,60,0.02)'};border-left:4px solid ${color};">
+          <div style="font-weight:600;font-size:0.75rem;color:#1a2a3a;">${icon} Question ${idx+1}</div>
+          <div style="margin:0.1rem 0;color:#6b7a8a;font-size:0.8rem;">${q.question}</div>
+          <div style="font-size:0.75rem;color:#6b7a8a;">
+            <span style="color:#2ec28a;">✓ Bonne : ${q.options[q.correctIndex]}</span>
+            ${q.userAnswer !== q.correctIndex ? `<br><span style="color:#e74c3c;">✗ Votre : ${q.options[q.userAnswer]}</span>` : ''}
           </div>
         </div>
       `;
     });
-
     html += `
-        <div style="margin-top:1rem;display:flex;gap:1rem;flex-wrap:wrap;">
-          <button class="btn-primary" onclick="showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
+        </div>
+        <div style="margin-top:0.3rem;display:flex;gap:0.4rem;flex-wrap:wrap;flex-shrink:0;">
+          <button class="btn-primary" onclick="window.showResultPage()"><i class="fas fa-arrow-left"></i> Retour</button>
           <button class="btn-primary btn-success" onclick="window.exitExam()"><i class="fas fa-home"></i> Accueil</button>
         </div>
       </div>
     `;
-
     questionContainer.innerHTML = html;
   };
 
@@ -1557,20 +2021,11 @@
     showLoading("Chargement du classement...");
     ranking = await loadRanking();
     hideLoading();
-    
     const allKeys = Object.keys(ranking);
-    
     if (allKeys.length === 0) {
-      classementContent.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-trophy"></i>
-          <p style="font-weight:500;">Aucun classement disponible</p>
-          <p style="font-size:0.9rem;">Les résultats apparaîtront après les premiers examens.</p>
-        </div>
-      `;
+      classementContent.innerHTML = `<div class="empty-state"><i class="fas fa-trophy"></i><p style="font-weight:500;">Aucun classement disponible</p><p style="font-size:0.75rem;">Les résultats apparaîtront après les premiers examens.</p></div>`;
       return;
     }
-
     const dbData = await loadDB();
     const validKeys = allKeys.filter(key => {
       const parts = key.split('|');
@@ -1583,27 +2038,19 @@
       }
       return false;
     });
-
     if (validKeys.length === 0) {
-      classementContent.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-trophy"></i>
-          <p style="font-weight:500;">Aucun classement disponible</p>
-        </div>
-      `;
+      classementContent.innerHTML = `<div class="empty-state"><i class="fas fa-trophy"></i><p style="font-weight:500;">Aucun classement disponible</p></div>`;
       return;
     }
-
     let html = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
-        <div style="font-weight:600;color:#0b2b3d;"><i class="fas fa-trophy" style="color:#f5b342;"></i> Classement des examens</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:0.4rem;">
+        <div style="font-weight:600;color:#1a2a3a;font-size:0.9rem;"><i class="fas fa-trophy" style="color:#f1c40f;"></i> Classement</div>
         <button class="refresh-btn" onclick="renderClassement()" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
       </div>
-      <div style="margin-bottom:1rem;">
-        <label style="font-weight:600;color:#0b2b3d;"><i class="fas fa-filter"></i> Choisir un examen :</label>
-        <select id="rankingSelector" style="padding:0.6rem 1.2rem;border-radius:30px;border:1px solid #d9e2e9;font-size:1rem;margin-left:0.5rem;width:auto;min-width:200px;" onchange="window.displayRanking()">
+      <div style="margin-bottom:0.4rem;">
+        <label style="font-weight:600;color:#6b7a8a;font-size:0.8rem;"><i class="fas fa-filter"></i> Examen :</label>
+        <select id="rankingSelector" style="padding:0.2rem 0.5rem;border-radius:30px;border:1px solid #e8edf2;background:#ffffff;color:#1a2a3a;font-size:0.8rem;margin-left:0.2rem;width:auto;min-width:140px;" onchange="window.displayRanking()">
     `;
-
     validKeys.forEach(key => {
       const parts = key.split('|');
       let label = parts[0] + ' › ' + parts[1];
@@ -1611,12 +2058,7 @@
       const selected = (key === currentExamKey) ? 'selected' : '';
       html += `<option value="${key}" ${selected}>${label}</option>`;
     });
-
-    html += `</select>
-      </div>
-      <div id="rankingDisplay"></div>
-    `;
-
+    html += `</select></div><div id="rankingDisplay"></div>`;
     classementContent.innerHTML = html;
     displayRanking();
   }
@@ -1627,57 +2069,36 @@
     const key = selector.value;
     const parts = key.split('|');
     const scores = ranking[key] || [];
-
     const display = document.getElementById('rankingDisplay');
     if (scores.length === 0) {
-      display.innerHTML = `
-        <div class="empty-state" style="padding:1.5rem;">
-          <i class="fas fa-trophy"></i>
-          <p>Aucun résultat pour cet examen</p>
-        </div>
-      `;
+      display.innerHTML = `<div class="empty-state" style="padding:0.6rem;"><i class="fas fa-trophy"></i><p>Aucun résultat pour cet examen</p></div>`;
       return;
     }
-
     const sorted = [...scores].sort((a, b) => b.score - a.score);
-
     let label = parts[0] + ' › ' + parts[1];
     if (parts.length === 3) label += ' › ' + parts[2];
-
     let html = `
-      <div style="font-weight:600;color:#0b2b3d;margin-bottom:0.5rem;">
-        <i class="fas fa-trophy" style="color:#f5b342;"></i> Classement - ${label}
-        <span style="font-size:0.8rem;color:#678c9e;margin-left:0.5rem;">(${scores.length} participant(s))</span>
+      <div style="font-weight:600;color:#1a2a3a;margin-bottom:0.2rem;font-size:0.85rem;">
+        <i class="fas fa-trophy" style="color:#f1c40f;"></i> ${label}
+        <span style="font-size:0.65rem;color:#6b7a8a;margin-left:0.2rem;">(${scores.length} participant(s))</span>
       </div>
       <table class="ranking-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Étudiant</th>
-            <th style="text-align:center;">Score</th>
-            <th style="text-align:center;">Réponses</th>
-            <th style="text-align:center;">Date</th>
-          </tr>
-        </thead>
+        <thead><tr><th>#</th><th>Étudiant</th><th style="text-align:center;">Score</th><th style="text-align:center;">Réponses</th><th style="text-align:center;">Date</th></tr></thead>
         <tbody>
     `;
-
     sorted.forEach((entry, idx) => {
       const isFirst = idx === 0;
       const isCurrent = entry.pseudo === currentPseudo;
       html += `
-        <tr class="${isFirst ? 'first' : ''}" style="${isCurrent ? 'background:#e8f5ef;' : ''}">
-          <td class="rank-num">
-            ${isFirst ? '<span class="rank-star">⭐</span>' : (idx + 1)}
-          </td>
-          <td>${entry.pseudo} ${isCurrent ? '<span style="font-size:0.7rem;background:#2a7f6e;color:white;padding:0.1rem 0.5rem;border-radius:30px;">Vous</span>' : ''}</td>
+        <tr class="${isFirst ? 'first' : ''}" style="${isCurrent ? 'background:rgba(74,144,217,0.02);' : ''}">
+          <td class="rank-num">${isFirst ? '<span class="rank-star">⭐</span>' : (idx + 1)}</td>
+          <td>${entry.pseudo} ${isCurrent ? '<span style="font-size:0.55rem;background:rgba(74,144,217,0.04);color:#4a90d9;padding:0.05rem 0.3rem;border-radius:30px;border:1px solid rgba(74,144,217,0.04);">Vous</span>' : ''}</td>
           <td class="rank-score" style="text-align:center;">${entry.score}%</td>
-          <td style="text-align:center;">${entry.correct}/${entry.total}</td>
-          <td style="text-align:center;font-size:0.8rem;color:#678c9e;">${entry.date || ''}</td>
+          <td style="text-align:center;color:#6b7a8a;font-size:0.7rem;">${entry.correct}/${entry.total}</td>
+          <td style="text-align:center;font-size:0.65rem;color:#b0bec5;">${entry.date || ''}</td>
         </tr>
       `;
     });
-
     html += `</tbody></table>`;
     display.innerHTML = html;
   };
@@ -1712,16 +2133,21 @@
   };
 
   window.exitExam = function() {
+    stopExamTimer();
+    stopMusic();
     examCompleted = false;
     questions = [];
     currentIndex = 0;
     selectedOption = null;
+    hearts = MAX_HEARTS;
     questionContainer.innerHTML = '';
     examContainer.style.display = 'none';
     examContainer.classList.remove('active');
     exitExamBtn.style.display = 'none';
     scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
-    document.querySelector('[data-tab="tabAccueil"]').click();
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tabAccueil').classList.add('active');
+    document.querySelector('[data-tab="tabAccueil"]').classList.add('active');
     renderAccueil();
   };
 
@@ -1733,23 +2159,19 @@
       scoreDisplay.innerHTML = `<i class="fas fa-star"></i> Note: —`;
       return;
     }
-    scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f5b342;"></i> ${correct}/${answered.length} correctes (sur ${total})`;
+    scoreDisplay.innerHTML = `<i class="fas fa-star" style="color: #f1c40f;"></i> ${correct}/${answered.length} · ❤️ ${hearts}`;
   }
 
   function parseQuestionsText(text) {
     const lines = text.split('\n').filter(line => line.trim().length > 0);
     const parsed = [];
-
     for (const line of lines) {
       let parts = line.split(/\s*\|\s*/).map(p => p.trim());
       if (parts.length < 2) continue;
-
       const question = parts[0];
       if (question.length === 0) continue;
-
       const options = [];
       let correctIndex = -1;
-
       for (let i = 1; i < parts.length; i++) {
         let opt = parts[i];
         let isCorrect = false;
@@ -1762,7 +2184,6 @@
           correctIndex = options.length - 1;
         }
       }
-
       if (options.length >= 2 && correctIndex !== -1) {
         parsed.push({ question, options, correctIndex });
       }
@@ -1775,21 +2196,20 @@
     const category = newCategoryName.value.trim();
     const subPart = newSubPartName.value.trim();
     const text = newQuestionsText.value.trim();
-
+    const music = examMusicUrl.value.trim();
+    const duration = parseInt(examDuration.value) || 10;
+    const maxHearts = parseInt(examMaxHearts.value) || 3;
     if (!lesson) { alert('Veuillez entrer un nom de cours.'); return; }
     if (!category) { alert('Veuillez entrer un nom de catégorie.'); return; }
     if (!text) { alert('Veuillez saisir des questions.'); return; }
-
     const parsedQuestions = parseQuestionsText(text);
     if (parsedQuestions.length === 0) {
       alert('Aucune question valide trouvée. Vérifiez le format.');
       return;
     }
-
     showLoading("Enregistrement de l'examen...");
     db = await loadDB();
     if (!db[lesson]) db[lesson] = {};
-
     let key;
     if (subPart) {
       if (!db[lesson][category]) db[lesson][category] = {};
@@ -1808,21 +2228,21 @@
       }
     }
     await saveDB(db);
-
     ranking = await loadRanking();
     if (!ranking[key]) {
       ranking[key] = [];
       await saveRanking(ranking);
     }
-
+    await saveExamSettings(key, music, duration, maxHearts);
     hideLoading();
-    alert(`✅ Examen enregistré !\nCours: ${lesson}\nCatégorie: ${category}${subPart ? '\nSous-catégorie: ' + subPart : ''}\nQuestions: ${parsedQuestions.length}\n\nL'examen est maintenant disponible pour les étudiants.`);
-
+    alert(`✅ Examen enregistré !\nCours: ${lesson}\nCatégorie: ${category}${subPart ? '\nSous-catégorie: ' + subPart : ''}\nQuestions: ${parsedQuestions.length}\nDurée: ${duration} min\nCœurs max: ${maxHearts}\n${music ? '🎵 Musique configurée' : ''}\n\nL'examen est maintenant disponible pour les étudiants.`);
     newLessonName.value = '';
     newCategoryName.value = '';
     newSubPartName.value = '';
     newQuestionsText.value = '';
-
+    examMusicUrl.value = '';
+    examDuration.value = '10';
+    examMaxHearts.value = '3';
     document.querySelector('[data-tab="tabAccueil"]').click();
     renderAccueil();
   }
@@ -1832,6 +2252,9 @@
     newCategoryName.value = '';
     newSubPartName.value = '';
     newQuestionsText.value = '';
+    examMusicUrl.value = '';
+    examDuration.value = '10';
+    examMaxHearts.value = '3';
   }
 
   saveExamBtn.addEventListener('click', saveNewExam);
@@ -1841,23 +2264,43 @@
     showLoading("Synchronisation...");
     db = await loadDB();
     ranking = await loadRanking();
+    studentAccounts = await loadStudentAccounts();
     hideLoading();
-    
     const activeTab = document.querySelector('.tab-content.active');
     if (activeTab) {
       if (activeTab.id === 'tabAccueil') renderAccueil();
       else if (activeTab.id === 'tabClassement') renderClassement();
     }
-    
-    showToast('Données synchronisées avec succès !');
+    showToast('Données synchronisées !');
+  };
+
+  window.wipeAllData = async function() {
+    if (!confirm('⚠️ ATTENTION : Cette action supprimera TOUTES les données (examens, classements, comptes étudiants).\nÊtes-vous sûr de vouloir continuer ?')) return;
+    if (!confirm('Confirmation finale : Toutes les données seront définitivement perdues. Continuer ?')) return;
+    showLoading("Suppression de toutes les données...");
+    try {
+      await deleteDoc(doc(dbFirestore, "database", "exams"));
+      await deleteDoc(doc(dbFirestore, "database", "ranking"));
+      await deleteDoc(doc(dbFirestore, "database", "students"));
+      await deleteDoc(doc(dbFirestore, "database", "examSettings"));
+      db = {};
+      ranking = {};
+      studentAccounts = {};
+      hideLoading();
+      showToast('✅ Toutes les données ont été supprimées !');
+      renderAccueil();
+    } catch (error) {
+      console.error("Erreur lors de la suppression des données:", error);
+      hideLoading();
+      showToast('❌ Erreur lors de la suppression.', true);
+    }
   };
 
   window.addEventListener('load', async function() {
     showLoading("Chargement initial...");
-    
     db = await loadDB();
     ranking = await loadRanking();
-    
+    studentAccounts = await loadStudentAccounts();
     if (Object.keys(db).length === 0) {
       db = {
         "Physique - Ondes": {
@@ -1883,7 +2326,6 @@
         }
       };
       await saveDB(db);
-      
       ranking = {
         "Physique - Ondes|Chapitre 1": [],
         "Physique - Ondes|Chapitre 2|Partie 1": [],
@@ -1892,12 +2334,10 @@
       };
       await saveRanking(ranking);
     }
-    
     hideLoading();
     showPage('pageRole');
   });
 
-  // Exposer les fonctions nécessaires à window pour les appels onclick
   window.renderAccueil = renderAccueil;
   window.renderCategories = renderCategories;
   window.renderSubParts = renderSubParts;
@@ -1925,7 +2365,7 @@
   window.selectRole = selectRole;
   window.goBackOneStep = goBackOneStep;
   window.showResultPage = showResultPage;
-
+  window.wipeAllData = wipeAllData;
 </script>
 </body>
 </html>
